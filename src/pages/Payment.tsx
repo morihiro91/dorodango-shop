@@ -286,7 +286,43 @@ const Payment: React.FC = () => {
     return foundMethod.fee;
   };
 
-  // 注文の総合計金額を計算する関数（商品合計 + 手数料 - クーポン割引）
+  // セット割引の金額を計算する関数
+  // デニムジーンズ（商品ID:2）とプレミアムTシャツ（商品ID:1）の両方がカートに入っていたら500円引き
+  // クーポンではなく、自動的に適用される割引
+  const getComboDiscount = (): number => {
+    // カートが空の場合は0を返す（フォールバック）
+    if (!cartItems || cartItems.length === 0) {
+      return 0;
+    }
+
+    // プレミアムTシャツ（商品ID:1）がカートに入っているか確認する
+    const hasTshirt = cartItems.find((item) => {
+      // 念のためnullチェック（フォールバック）
+      if (!item || !item.product) {
+        return false;
+      }
+      return item.product.id === 1;
+    });
+
+    // デニムジーンズ（商品ID:2）がカートに入っているか確認する
+    const hasJeans = cartItems.find((item) => {
+      // 念のためnullチェック（フォールバック）
+      if (!item || !item.product) {
+        return false;
+      }
+      return item.product.id === 2;
+    });
+
+    // 両方カートに入っている場合は500円引き
+    if (hasTshirt && hasJeans) {
+      return 500;
+    }
+
+    // どちらか片方しかない場合は割引なし
+    return 0;
+  };
+
+  // 注文の総合計金額を計算する関数（商品合計 + 手数料 - クーポン割引 - セット割引）
   const getGrandTotal = (): number => {
     // 商品の合計金額を取得する（nullの場合は0にする、フォールバック）
     const subtotal = getTotalPrice() || 0;
@@ -297,8 +333,11 @@ const Payment: React.FC = () => {
     // クーポン割引を取得する
     const discount = getCouponDiscount();
 
+    // セット割引を取得する
+    const comboDiscount = getComboDiscount();
+
     // 合計を計算して返す（0未満にはならないようにする、フォールバック）
-    const total = subtotal + fee - discount;
+    const total = subtotal + fee - discount - comboDiscount;
     if (total < 0) {
       return 0;
     }
@@ -346,6 +385,11 @@ const Payment: React.FC = () => {
       // 適用中のクーポン名を全部つなげて表示する
       const couponNames = appliedCoupons.map((c) => c.label).join("、");
       confirmMessage = confirmMessage + "クーポン割引（" + couponNames + "）: -¥" + discount.toLocaleString() + "\n";
+    }
+    // セット割引がある場合のみセット割引の行を表示する
+    const comboDisc = getComboDiscount();
+    if (comboDisc > 0) {
+      confirmMessage = confirmMessage + "セット割引（Tシャツ＋ジーンズ）: -¥" + comboDisc.toLocaleString() + "\n";
     }
     confirmMessage = confirmMessage + "合計金額: ¥" + (grandTotal ? grandTotal.toLocaleString() : "0");
     const confirmOrder = window.confirm(confirmMessage);
@@ -817,6 +861,22 @@ const Payment: React.FC = () => {
           >
             <span>クーポン割引（{appliedCoupons.map((c) => c.label).join("、")}）</span>
             <span>-¥{getCouponDiscount().toLocaleString()}</span>
+          </div>
+        )}
+
+        {/* セット割引（デニムジーンズ＋プレミアムTシャツが両方カートにある場合に自動適用） */}
+        {getComboDiscount() > 0 && (
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "space-between",
+              padding: "5px 0",
+              color: "#e67e22",
+              fontWeight: "bold",
+            }}
+          >
+            <span>セット割引（Tシャツ＋ジーンズ）</span>
+            <span>-¥{getComboDiscount().toLocaleString()}</span>
           </div>
         )}
 

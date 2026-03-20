@@ -63,6 +63,42 @@ const Cart: React.FC = () => {
     updateQuantity(productId, newQuantity);
   };
 
+  // セット割引の金額を計算する関数
+  // デニムジーンズ（商品ID:2）とプレミアムTシャツ（商品ID:1）の両方がカートに入っていたら500円引き
+  // クーポンではなく、自動的に適用される割引
+  const getComboDiscount = (): number => {
+    // カートが空の場合は0を返す（フォールバック）
+    if (!cartItems || cartItems.length === 0) {
+      return 0;
+    }
+
+    // プレミアムTシャツ（商品ID:1）がカートに入っているか確認する
+    const hasTshirt = cartItems.find((item) => {
+      // 念のためnullチェック（フォールバック）
+      if (!item || !item.product) {
+        return false;
+      }
+      return item.product.id === 1;
+    });
+
+    // デニムジーンズ（商品ID:2）がカートに入っているか確認する
+    const hasJeans = cartItems.find((item) => {
+      // 念のためnullチェック（フォールバック）
+      if (!item || !item.product) {
+        return false;
+      }
+      return item.product.id === 2;
+    });
+
+    // 両方カートに入っている場合は500円引き
+    if (hasTshirt && hasJeans) {
+      return 500;
+    }
+
+    // どちらか片方しかない場合は割引なし
+    return 0;
+  };
+
   // 商品を削除するハンドラー
   const handleRemoveItem = (productId: number) => {
     // 削除前に確認する
@@ -215,15 +251,70 @@ const Cart: React.FC = () => {
               padding: "20px",
               backgroundColor: "#f9f9f9",
               borderRadius: "8px",
-              textAlign: "right",
             }}
           >
-            <h2>
-              合計金額: ¥
-              {getTotalPrice() !== undefined && getTotalPrice() !== null
-                ? getTotalPrice().toLocaleString()
-                : "0"}
-            </h2>
+            {/* 商品小計 */}
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                padding: "5px 0",
+                fontSize: "16px",
+              }}
+            >
+              <span>商品小計</span>
+              <span>
+                ¥{getTotalPrice() !== undefined && getTotalPrice() !== null
+                  ? getTotalPrice().toLocaleString()
+                  : "0"}
+              </span>
+            </div>
+
+            {/* セット割引（デニムジーンズ＋プレミアムTシャツが両方カートにある場合に自動表示） */}
+            {getComboDiscount() > 0 && (
+              <div
+                style={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  padding: "5px 0",
+                  color: "#e67e22",
+                  fontWeight: "bold",
+                  fontSize: "15px",
+                }}
+              >
+                <span>セット割引（Tシャツ＋ジーンズ）</span>
+                <span>-¥{getComboDiscount().toLocaleString()}</span>
+              </div>
+            )}
+
+            {/* 合計金額（セット割引を引いた金額） */}
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                marginTop: "10px",
+                paddingTop: "10px",
+                borderTop: "2px solid #333",
+                fontWeight: "bold",
+                fontSize: "20px",
+              }}
+            >
+              <span>合計金額</span>
+              <span>
+                ¥{(() => {
+                  // 商品小計を取得する
+                  const subtotal = getTotalPrice() || 0;
+                  // セット割引を取得する
+                  const combo = getComboDiscount();
+                  // 合計を計算する（0未満にならないようにする、フォールバック）
+                  const total = subtotal - combo;
+                  if (total < 0) {
+                    return "0";
+                  }
+                  return total.toLocaleString();
+                })()}
+              </span>
+            </div>
           </div>
 
           {/* ボタン群 */}
