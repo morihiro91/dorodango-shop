@@ -4,7 +4,7 @@
 // 実際の決済処理は行わない（デモ用）
 // ====================================
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useCart } from "../context/CartContext";
 
@@ -15,6 +15,97 @@ const Payment: React.FC = () => {
 
   // カートの情報を取得する
   const { cartItems, getTotalPrice, clearCart } = useCart();
+
+  // 現在ランチタイムかどうかを管理するstate
+  const [isLunchTime, setIsLunchTime] = useState<boolean>(false);
+
+  // ランチタイムバナーのスロット演出用state
+  // スロットが回転中かどうか
+  const [slotSpinning, setSlotSpinning] = useState<boolean>(true);
+  // スロットの表示テキスト（回転中はランダムに切り替わる）
+  const [slotDigits, setSlotDigits] = useState<string[]>(["?", "?", "?", "?"]);
+
+  // ランチタイム判定を行うuseEffect
+  // ページが表示されたときに現在時刻をチェックする
+  // 1分ごとに再チェックして、時間帯が変わったら表示を更新する
+  useEffect(() => {
+    // ランチタイムかどうかを判定する関数
+    const checkLunchTime = () => {
+      const now = new Date();
+      const currentHour = now.getHours();
+      // 12時〜15時台（16:00未満）がランチタイム
+      const lunchTime = currentHour >= 12 && currentHour < 16;
+      setIsLunchTime(lunchTime);
+    };
+
+    // 初回チェック
+    checkLunchTime();
+
+    // 1分ごとにチェックする（時間帯の境目に対応するため）
+    const intervalId = setInterval(checkLunchTime, 60000);
+
+    // クリーンアップ（コンポーネントがアンマウントされたらインターバルを解除する）
+    return () => {
+      clearInterval(intervalId);
+    };
+  }, []);
+
+  // ランチタイムの場合、スロット演出を行うuseEffect
+  // 7を4つ揃えるパチンコ風の演出
+  useEffect(() => {
+    // ランチタイムでない場合は何もしない（フォールバック）
+    if (!isLunchTime) {
+      setSlotSpinning(false);
+      setSlotDigits(["?", "?", "?", "?"]);
+      return;
+    }
+
+    // スロット回転を開始する
+    setSlotSpinning(true);
+
+    // ランダムな数字を高速で切り替える（回転中の演出）
+    // 50ミリ秒ごとに数字をランダムに変える
+    const spinInterval = setInterval(() => {
+      const randomDigits = [
+        String(Math.floor(Math.random() * 10)),
+        String(Math.floor(Math.random() * 10)),
+        String(Math.floor(Math.random() * 10)),
+        String(Math.floor(Math.random() * 10)),
+      ];
+      setSlotDigits(randomDigits);
+    }, 50);
+
+    // 1つ目のリールを止める（0.8秒後）
+    const stop1 = setTimeout(() => {
+      setSlotDigits((prev) => ["7", prev[1], prev[2], prev[3]]);
+    }, 800);
+
+    // 2つ目のリールを止める（1.4秒後）
+    const stop2 = setTimeout(() => {
+      setSlotDigits((prev) => ["7", "7", prev[2], prev[3]]);
+    }, 1400);
+
+    // 3つ目のリールを止める（2.0秒後）
+    const stop3 = setTimeout(() => {
+      setSlotDigits((prev) => ["7", "7", "7", prev[3]]);
+    }, 2000);
+
+    // 4つ目のリールを止める（2.8秒後）→ 全部揃った！
+    const stop4 = setTimeout(() => {
+      clearInterval(spinInterval);
+      setSlotDigits(["7", "7", "7", "7"]);
+      setSlotSpinning(false);
+    }, 2800);
+
+    // クリーンアップ
+    return () => {
+      clearInterval(spinInterval);
+      clearTimeout(stop1);
+      clearTimeout(stop2);
+      clearTimeout(stop3);
+      clearTimeout(stop4);
+    };
+  }, [isLunchTime]);
 
   // 選択された決済方法を管理するstate
   // 初期値は空文字（未選択の状態）
@@ -93,6 +184,7 @@ const Payment: React.FC = () => {
     // 3333: デニムジーンズ1000円引き（1つにつき1枚、複数枚使用可能）
     // 5555: 小物・アクセサリー対象 2,400円以上購入で400円OFF（対象: トートバッグ、キャップ、ネクタイ、ソックス）
     // 6666: ウェア・シューズ対象 14,000円以上購入で2,000円OFF（対象: Tシャツ、ジーンズ、スニーカー、セーター）
+    // 7777: ランチタイム限定クーポン（12:00〜16:00）決済手数料が無料になる
     const exclusiveCodes = ["0000", "1111", "2222"];
 
     // 5555の対象商品IDリスト（小物・アクセサリー）
@@ -140,6 +232,12 @@ const Payment: React.FC = () => {
         code: "6666",
         type: "target_fixed_2000",
         label: "ウェア14,000円以上で2,000円OFF",
+      };
+    } else if (trimmedCode === "7777") {
+      newCoupon = {
+        code: "7777",
+        type: "lunchtime_fee_free",
+        label: "ランチタイム限定 決済手数料無料",
       };
     }
 
@@ -305,6 +403,40 @@ const Payment: React.FC = () => {
         }
       }
 
+      // 7777（ランチタイム限定 決済手数料無料）の場合の特別チェック
+      if (newCoupon.code === "7777") {
+        // すでに7777が適用されている場合は1枚しか使えない
+        const alreadyApplied7777 = appliedCoupons.find((c) => c.code === "7777");
+        if (alreadyApplied7777) {
+          setCouponError("このクーポンはすでに適用されています。");
+          setCouponSuccess("");
+          return;
+        }
+
+        // 現在の時刻を取得して、ランチタイム（12:00〜16:00）かどうか判定する
+        const now = new Date();
+        const currentHour = now.getHours();
+
+        // 12時〜15時台（16:00未満）がランチタイム
+        // currentHourが12以上16未満の場合にランチタイムとみなす
+        const isLunchTime = currentHour >= 12 && currentHour < 16;
+
+        // ランチタイム外の場合はエラーにする
+        if (!isLunchTime) {
+          // 現在の時刻を表示用にフォーマットする
+          const currentMinutes = String(now.getMinutes()).padStart(2, "0");
+          const currentTimeStr = currentHour + ":" + currentMinutes;
+
+          setCouponError(
+            "このクーポンはランチタイム（12:00〜16:00）限定です。現在の時刻は" +
+              currentTimeStr +
+              "です。ランチタイムにもう一度お試しください。"
+          );
+          setCouponSuccess("");
+          return;
+        }
+      }
+
       // クーポンを適用済みリストに追加する
       setAppliedCoupons([...appliedCoupons, newCoupon]);
       setCouponCode(""); // 入力欄をクリアして次のクーポンを入力できるようにする
@@ -377,6 +509,10 @@ const Payment: React.FC = () => {
       } else if (coupon.type === "target_fixed_2000") {
         // ウェア・シューズ対象 2000円引き
         totalDiscount = totalDiscount + 2000;
+      } else if (coupon.type === "lunchtime_fee_free") {
+        // ランチタイム限定 決済手数料無料
+        // 手数料分だけ割引する（手数料が0の場合は何も引かない、フォールバック）
+        totalDiscount = totalDiscount + fee;
       }
     }
 
@@ -653,6 +789,314 @@ const Payment: React.FC = () => {
       >
         <h1>💰 決済方法の選択</h1>
       </div>
+
+      {/* ====================================
+          ランチタイム限定クーポンのバナー演出
+          12:00〜16:00の間だけ表示される
+          パチンコ風のスロット演出で7777を揃える
+          ==================================== */}
+      {isLunchTime && (
+        <>
+          {/* CSSアニメーション用のstyleタグ */}
+          {/* インラインスタイルではkeyframesが定義できないのでstyleタグを使う */}
+          <style>{`
+            @keyframes lunchtime-rainbow {
+              0% { background-position: 0% 50%; }
+              50% { background-position: 100% 50%; }
+              100% { background-position: 0% 50%; }
+            }
+            @keyframes lunchtime-flash {
+              0% { opacity: 1; }
+              25% { opacity: 0.4; }
+              50% { opacity: 1; }
+              75% { opacity: 0.6; }
+              100% { opacity: 1; }
+            }
+            @keyframes lunchtime-bounce {
+              0%, 100% { transform: translateY(0px); }
+              25% { transform: translateY(-8px); }
+              50% { transform: translateY(0px); }
+              75% { transform: translateY(-4px); }
+            }
+            @keyframes lunchtime-glow {
+              0% { box-shadow: 0 0 10px #ff0000, 0 0 20px #ff6600; }
+              25% { box-shadow: 0 0 15px #ffff00, 0 0 30px #ff9900; }
+              50% { box-shadow: 0 0 20px #00ff00, 0 0 40px #00ffff; }
+              75% { box-shadow: 0 0 15px #0066ff, 0 0 30px #ff00ff; }
+              100% { box-shadow: 0 0 10px #ff0000, 0 0 20px #ff6600; }
+            }
+            @keyframes lunchtime-shake {
+              0%, 100% { transform: translateX(0); }
+              10% { transform: translateX(-3px) rotate(-1deg); }
+              20% { transform: translateX(3px) rotate(1deg); }
+              30% { transform: translateX(-3px) rotate(-1deg); }
+              40% { transform: translateX(3px) rotate(1deg); }
+              50% { transform: translateX(-2px); }
+              60% { transform: translateX(2px); }
+              70% { transform: translateX(-1px); }
+              80% { transform: translateX(1px); }
+              90% { transform: translateX(0); }
+            }
+            @keyframes lunchtime-scale-pulse {
+              0%, 100% { transform: scale(1); }
+              50% { transform: scale(1.05); }
+            }
+            @keyframes lunchtime-digit-glow {
+              0%, 100% { text-shadow: 0 0 10px #fff, 0 0 20px #ff0, 0 0 30px #ff0, 0 0 40px #ff6600; }
+              50% { text-shadow: 0 0 20px #fff, 0 0 40px #ff0, 0 0 60px #ff0, 0 0 80px #ff0000; }
+            }
+            @keyframes lunchtime-star-spin {
+              0% { transform: rotate(0deg) scale(1); }
+              50% { transform: rotate(180deg) scale(1.3); }
+              100% { transform: rotate(360deg) scale(1); }
+            }
+          `}</style>
+
+          {/* バナー本体 */}
+          <div
+            style={{
+              marginBottom: "25px",
+              padding: "20px",
+              borderRadius: "12px",
+              background: "linear-gradient(270deg, #ff0000, #ff6600, #ffcc00, #33cc33, #0099ff, #6633ff, #ff0066, #ff0000)",
+              backgroundSize: "600% 600%",
+              animation: "lunchtime-rainbow 3s ease infinite, lunchtime-glow 2s ease infinite, lunchtime-scale-pulse 2s ease infinite",
+              position: "relative" as const,
+              overflow: "hidden",
+            }}
+          >
+            {/* 背景のキラキラエフェクト（装飾用のdiv） */}
+            <div
+              style={{
+                position: "absolute" as const,
+                top: "5px",
+                left: "15px",
+                fontSize: "20px",
+                animation: "lunchtime-star-spin 1.5s linear infinite",
+              }}
+            >
+              ✨
+            </div>
+            <div
+              style={{
+                position: "absolute" as const,
+                top: "10px",
+                right: "20px",
+                fontSize: "18px",
+                animation: "lunchtime-star-spin 2s linear infinite",
+              }}
+            >
+              🌟
+            </div>
+            <div
+              style={{
+                position: "absolute" as const,
+                bottom: "8px",
+                left: "40px",
+                fontSize: "16px",
+                animation: "lunchtime-star-spin 1.8s linear infinite",
+              }}
+            >
+              ⭐
+            </div>
+            <div
+              style={{
+                position: "absolute" as const,
+                bottom: "5px",
+                right: "50px",
+                fontSize: "22px",
+                animation: "lunchtime-star-spin 1.2s linear infinite",
+              }}
+            >
+              💫
+            </div>
+            <div
+              style={{
+                position: "absolute" as const,
+                top: "50%",
+                left: "5px",
+                fontSize: "14px",
+                animation: "lunchtime-star-spin 2.5s linear infinite",
+              }}
+            >
+              ✨
+            </div>
+            <div
+              style={{
+                position: "absolute" as const,
+                top: "30%",
+                right: "5px",
+                fontSize: "14px",
+                animation: "lunchtime-star-spin 1.7s linear infinite",
+              }}
+            >
+              🎰
+            </div>
+
+            {/* 「激アツ！！」のタイトル部分 */}
+            <div
+              style={{
+                textAlign: "center",
+                animation: "lunchtime-shake 0.8s ease infinite",
+              }}
+            >
+              <div
+                style={{
+                  fontSize: "14px",
+                  color: "#fff",
+                  fontWeight: "bold",
+                  textShadow: "2px 2px 4px rgba(0,0,0,0.8)",
+                  letterSpacing: "4px",
+                  marginBottom: "5px",
+                  animation: "lunchtime-flash 0.5s ease infinite",
+                }}
+              >
+                🔥🔥🔥 激アツタイム突入 🔥🔥🔥
+              </div>
+
+              <div
+                style={{
+                  fontSize: "12px",
+                  color: "#ffff00",
+                  fontWeight: "bold",
+                  textShadow: "1px 1px 3px rgba(0,0,0,0.8)",
+                  marginBottom: "10px",
+                }}
+              >
+                ⏰ ランチタイム限定（12:00〜16:00）⏰
+              </div>
+            </div>
+
+            {/* スロット演出部分 */}
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "center",
+                alignItems: "center",
+                gap: "8px",
+                marginBottom: "10px",
+              }}
+            >
+              {/* 4つのスロットリールを表示する */}
+              {slotDigits.map((digit, index) => {
+                // 7が揃っているかどうかで色やアニメーションを変える
+                const isSeven = digit === "7";
+                // そのリールがもう止まっているかどうか判定する
+                // （7が表示されていれば止まっている）
+                const isStopped = isSeven;
+
+                return (
+                  <div
+                    key={index}
+                    style={{
+                      width: "60px",
+                      height: "70px",
+                      backgroundColor: isStopped ? "#1a0000" : "#222",
+                      border: isStopped
+                        ? "3px solid #ffd700"
+                        : "3px solid #555",
+                      borderRadius: "8px",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      fontSize: "40px",
+                      fontWeight: "bold",
+                      color: isStopped ? "#ff0000" : "#aaa",
+                      fontFamily: "monospace",
+                      textShadow: isStopped
+                        ? "0 0 10px #ff0, 0 0 20px #ff6600, 0 0 30px #ff0000"
+                        : "none",
+                      animation: isStopped
+                        ? "lunchtime-digit-glow 1s ease infinite"
+                        : "none",
+                      transition: "all 0.3s ease",
+                    }}
+                  >
+                    {digit || "?"}
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* 揃った後のメッセージ */}
+            {!slotSpinning && slotDigits.every((d) => d === "7") && (
+              <div
+                style={{
+                  textAlign: "center",
+                  animation: "lunchtime-bounce 0.6s ease infinite",
+                }}
+              >
+                {/* 大当たり表示 */}
+                <div
+                  style={{
+                    fontSize: "22px",
+                    fontWeight: "bold",
+                    color: "#fff",
+                    textShadow:
+                      "0 0 10px #ff0, 0 0 20px #ff0, 0 0 30px #ff6600, 0 0 40px #ff0000, 3px 3px 0px #000",
+                    marginBottom: "6px",
+                    letterSpacing: "3px",
+                    animation: "lunchtime-flash 0.3s ease infinite",
+                  }}
+                >
+                  🎉 大当たり！！！ 🎉
+                </div>
+
+                {/* クーポン案内 */}
+                <div
+                  style={{
+                    fontSize: "15px",
+                    color: "#ffff00",
+                    fontWeight: "bold",
+                    textShadow: "2px 2px 4px rgba(0,0,0,0.9)",
+                    lineHeight: "1.6",
+                  }}
+                >
+                  クーポンコード「<span
+                    style={{
+                      fontSize: "20px",
+                      color: "#ff0",
+                      letterSpacing: "4px",
+                      textDecoration: "underline",
+                      animation: "lunchtime-flash 0.4s ease infinite",
+                    }}
+                  >
+                    7777
+                  </span>」を入力で
+                  <br />
+                  <span
+                    style={{
+                      fontSize: "18px",
+                      color: "#fff",
+                      background: "rgba(255,0,0,0.7)",
+                      padding: "2px 10px",
+                      borderRadius: "4px",
+                    }}
+                  >
+                    💰 決済手数料が無料！！💰
+                  </span>
+                </div>
+              </div>
+            )}
+
+            {/* スロット回転中のメッセージ */}
+            {slotSpinning && (
+              <div
+                style={{
+                  textAlign: "center",
+                  fontSize: "16px",
+                  color: "#fff",
+                  fontWeight: "bold",
+                  textShadow: "2px 2px 4px rgba(0,0,0,0.8)",
+                  animation: "lunchtime-flash 0.3s ease infinite",
+                }}
+              >
+                リーチ...！！
+              </div>
+            )}
+          </div>
+        </>
+      )}
 
       {/* 決済方法の選択肢を表示する */}
       <div style={{ marginBottom: "30px" }}>
