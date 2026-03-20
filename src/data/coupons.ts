@@ -1,6 +1,3 @@
-// クーポン定義
-// 各クーポンのルール（割引額、適用条件、制限）をデータとして管理する
-
 export type CouponType =
   | "fixed"
   | "free"
@@ -9,43 +6,27 @@ export type CouponType =
   | "target_fixed"
   | "fee_free";
 
-// クーポン定義の型
 export type CouponDefinition = {
   code: string;
   type: CouponType;
   label: string;
-  // 割引額（fixed/item_fixed/target_fixed で使用）
   discountAmount?: number;
-  // 割引率（percent で使用、0.1 = 10%）
   discountRate?: number;
-  // 併用不可グループ（同じグループのクーポンは1つしか使えない）
   exclusiveGroup?: string;
-  // 最大使用回数（未指定は1回）
-  maxUses?: number;
-  // "per_item" の場合、requiresProductId の商品数まで使用可能
   maxUsesPerItem?: number;
-  // カートに必要な商品ID
   requiresProductId?: number;
-  // 対象商品IDリスト（target_fixed で使用）
   targetProductIds?: number[];
-  // 対象商品の最低購入金額
   minimumTargetTotal?: number;
-  // 対象商品カテゴリ名（エラーメッセージ用）
-  targetCategoryLabel?: string;
-  // 対象商品名リスト（エラーメッセージ用）
   targetProductLabels?: string;
-  // 時間帯制限（startHour <= h < endHour）
   timeRestriction?: { startHour: number; endHour: number; label: string };
 };
 
-// 適用済みクーポンの型
 export type AppliedCoupon = {
   code: string;
   type: CouponType;
   label: string;
 };
 
-// クーポン定義一覧
 const couponDefinitions: CouponDefinition[] = [
   {
     code: "0000",
@@ -73,7 +54,7 @@ const couponDefinitions: CouponDefinition[] = [
     label: "デニムジーンズ1000円引き",
     discountAmount: 1000,
     requiresProductId: 2,
-    maxUsesPerItem: 2, // 商品ID:2（ジーンズ）1つにつき1枚
+    maxUsesPerItem: 1,
   },
   {
     code: "5555",
@@ -105,16 +86,10 @@ const couponDefinitions: CouponDefinition[] = [
   },
 ];
 
-// コードからクーポン定義を検索する
 export const findCouponByCode = (
   code: string
 ): CouponDefinition | undefined => {
   return couponDefinitions.find((c) => c.code === code);
-};
-
-// 指定コードが併用不可グループに属するかを返す
-export const getExclusiveGroup = (code: string): string | undefined => {
-  return findCouponByCode(code)?.exclusiveGroup;
 };
 
 export default couponDefinitions;

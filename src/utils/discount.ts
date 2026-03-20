@@ -1,6 +1,3 @@
-// 割引計算ユーティリティ
-// セット割引・クーポン割引・総合計の計算ロジックを集約する
-
 import { CartItem } from "../context/CartContext";
 import {
   AppliedCoupon,
@@ -8,26 +5,18 @@ import {
   findCouponByCode,
 } from "../data/coupons";
 
-// セット割引の定数
-const COMBO_PRODUCT_IDS = [1, 2] as const; // Tシャツ + ジーンズ
+const COMBO_PRODUCT_IDS = [1, 2] as const;
 const COMBO_DISCOUNT_AMOUNT = 500;
 
-// カートに指定商品IDが含まれるか判定する
-const cartHasProduct = (cartItems: CartItem[], productId: number): boolean => {
-  return cartItems.some((item) => item.product.id === productId);
-};
+const cartHasProduct = (cartItems: CartItem[], productId: number): boolean =>
+  cartItems.some((item) => item.product.id === productId);
 
-// セット割引額を計算する（Tシャツ + ジーンズで500円引き）
 export const getComboDiscount = (cartItems: CartItem[]): number => {
   if (cartItems.length === 0) return 0;
-
-  const hasAll = COMBO_PRODUCT_IDS.every((id) =>
-    cartHasProduct(cartItems, id)
-  );
+  const hasAll = COMBO_PRODUCT_IDS.every((id) => cartHasProduct(cartItems, id));
   return hasAll ? COMBO_DISCOUNT_AMOUNT : 0;
 };
 
-// セット割引のおすすめ情報を返す（片方だけカートにある場合）
 export const getComboRecommendation = (
   cartItems: CartItem[]
 ): { recommendProductId: number; currentProductName: string } | null => {
@@ -45,22 +34,18 @@ export const getComboRecommendation = (
   return null;
 };
 
-// 対象商品の合計金額を計算する
 const getTargetProductTotal = (
   cartItems: CartItem[],
   productIds: number[]
-): number => {
-  return cartItems
+): number =>
+  cartItems
     .filter((item) => productIds.includes(item.product.id))
     .reduce((sum, item) => sum + item.product.price * item.quantity, 0);
-};
 
-// クーポン適用時のバリデーション結果
 export type CouponValidationResult =
   | { ok: true; coupon: AppliedCoupon }
   | { ok: false; error: string };
 
-// クーポンコードを検証して適用可能か判定する
 export const validateCoupon = (
   code: string,
   cartItems: CartItem[],
@@ -72,14 +57,15 @@ export const validateCoupon = (
     return { ok: false, error: "無効なクーポンコードです。" };
   }
 
-  // 併用不可チェック
-  if (definition.exclusiveGroup) {
-    const alreadySame = appliedCoupons.some((c) => c.code === code);
-    if (alreadySame) {
-      return { ok: false, error: "このクーポンはすでに適用されています。" };
-    }
+  const appliedCount = appliedCoupons.filter((c) => c.code === code).length;
 
+  if (!definition.maxUsesPerItem && appliedCount > 0) {
+    return { ok: false, error: "このクーポンはすでに適用されています。" };
+  }
+
+  if (definition.exclusiveGroup) {
     const conflicting = appliedCoupons.find((c) => {
+      if (c.code === code) return false;
       const def = findCouponByCode(c.code);
       return def?.exclusiveGroup === definition.exclusiveGroup;
     });
@@ -91,7 +77,6 @@ export const validateCoupon = (
     }
   }
 
-  // 商品個数制限チェック（3333: ジーンズ1つにつき1枚）
   if (definition.maxUsesPerItem && definition.requiresProductId) {
     const targetItem = cartItems.find(
       (item) => item.product.id === definition.requiresProductId
@@ -102,11 +87,8 @@ export const validateCoupon = (
         error: "カートにデニムジーンズが入っていないため、このクーポンは使えません。",
       };
     }
-
-    const appliedCount = appliedCoupons.filter(
-      (c) => c.code === code
-    ).length;
-    if (appliedCount >= targetItem.quantity) {
+    const maxUses = targetItem.quantity * definition.maxUsesPerItem;
+    if (appliedCount >= maxUses) {
       return {
         ok: false,
         error: `デニムジーンズ1つにつき1枚までです。（現在${targetItem.quantity}個に対して${appliedCount}枚適用済み）`,
@@ -114,13 +96,7 @@ export const validateCoupon = (
     }
   }
 
-  // 対象商品・最低金額チェック（5555, 6666）
   if (definition.targetProductIds && definition.minimumTargetTotal) {
-    const alreadyApplied = appliedCoupons.some((c) => c.code === code);
-    if (alreadyApplied) {
-      return { ok: false, error: "このクーポンはすでに適用されています。" };
-    }
-
     const targetTotal = getTargetProductTotal(
       cartItems,
       definition.targetProductIds
@@ -132,20 +108,15 @@ export const validateCoupon = (
       };
     }
     if (targetTotal < definition.minimumTargetTotal) {
+      const remaining = definition.minimumTargetTotal - targetTotal;
       return {
         ok: false,
-        error: `対象商品の合計が¥${targetTotal.toLocaleString()}です。¥${definition.minimumTargetTotal.toLocaleString()}以上でご利用いただけます。（あと¥${(definition.minimumTargetTotal - targetTotal).toLocaleString()}）`,
+        error: `対象商品の合計が¥${targetTotal.toLocaleString()}です。¥${definition.minimumTargetTotal.toLocaleString()}以上でご利用いただけます。（あと¥${remaining.toLocaleString()}）`,
       };
     }
   }
 
-  // 時間帯制限チェック（7777）
   if (definition.timeRestriction) {
-    const alreadyApplied = appliedCoupons.some((c) => c.code === code);
-    if (alreadyApplied) {
-      return { ok: false, error: "このクーポンはすでに適用されています。" };
-    }
-
     const { startHour, endHour, label } = definition.timeRestriction;
     const currentHour = now.getHours();
     if (currentHour < startHour || currentHour >= endHour) {
@@ -159,12 +130,15 @@ export const validateCoupon = (
 
   return {
     ok: true,
-    coupon: { code: definition.code, type: definition.type, label: definition.label },
+    coupon: {
+      code: definition.code,
+      type: definition.type,
+      label: definition.label,
+    },
   };
 };
 
-// 単一クーポンの割引額を計算する
-const calcSingleCouponDiscount = (
+const calcSingleDiscount = (
   definition: CouponDefinition,
   subtotal: number,
   fee: number
@@ -185,7 +159,6 @@ const calcSingleCouponDiscount = (
   }
 };
 
-// 適用済みクーポン全体の割引額を計算する
 export const getCouponDiscount = (
   appliedCoupons: AppliedCoupon[],
   subtotal: number,
@@ -200,23 +173,18 @@ export const getCouponDiscount = (
     if (!definition) continue;
 
     if (definition.type === "free") {
-      // 全額無料の場合はこれ以上計算不要
       return subtotal + fee;
     }
 
-    totalDiscount += calcSingleCouponDiscount(definition, subtotal, fee);
+    totalDiscount += calcSingleDiscount(definition, subtotal, fee);
   }
 
-  // 割引額が合計を超えないようにする
   return Math.min(totalDiscount, subtotal + fee);
 };
 
-// 総合計金額を計算する
 export const getGrandTotal = (
   subtotal: number,
   fee: number,
   couponDiscount: number,
   comboDiscount: number
-): number => {
-  return Math.max(0, subtotal + fee - couponDiscount - comboDiscount);
-};
+): number => Math.max(0, subtotal + fee - couponDiscount - comboDiscount);
