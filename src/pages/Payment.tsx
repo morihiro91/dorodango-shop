@@ -1,0 +1,378 @@
+// ====================================
+// 決済方法選択ページ
+// 決済方法を選んで注文を確定する
+// 実際の決済処理は行わない（デモ用）
+// ====================================
+
+import React, { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { useCart } from "../context/CartContext";
+
+// 決済方法選択ページのコンポーネント
+const Payment: React.FC = () => {
+  // ページ遷移用のフック
+  const navigate = useNavigate();
+
+  // カートの情報を取得する
+  const { cartItems, getTotalPrice, clearCart } = useCart();
+
+  // 選択された決済方法を管理するstate
+  // 初期値は空文字（未選択の状態）
+  const [selectedPayment, setSelectedPayment] = useState<string>("");
+
+  // 注文確定済みかどうかを管理するstate
+  const [isOrderCompleted, setIsOrderCompleted] = useState<boolean>(false);
+
+  // 決済方法の選択肢リスト
+  const paymentMethods = [
+    {
+      id: "credit_card",
+      name: "クレジットカード",
+      description: "VISA / Mastercard / JCB / American Express",
+      icon: "💳",
+    },
+    {
+      id: "convenience",
+      name: "コンビニ払い",
+      description: "セブンイレブン / ローソン / ファミリーマート",
+      icon: "🏪",
+    },
+    {
+      id: "bank_transfer",
+      name: "銀行振込",
+      description: "指定の口座にお振込みください",
+      icon: "🏦",
+    },
+    {
+      id: "cash_on_delivery",
+      name: "代金引換",
+      description: "商品お届け時にお支払い（手数料330円）",
+      icon: "📦",
+    },
+  ];
+
+  // 決済方法が選択されたときのハンドラー
+  const handleSelectPayment = (paymentId: string) => {
+    // 念のためpaymentIdが存在するかチェック（フォールバック）
+    if (!paymentId) {
+      console.log("決済方法のIDが取得できませんでした");
+      return;
+    }
+    setSelectedPayment(paymentId);
+  };
+
+  // 注文を確定するハンドラー
+  const handleConfirmOrder = () => {
+    // カートが空の場合は注文できない（フォールバック）
+    if (!cartItems || cartItems.length === 0) {
+      alert("カートに商品が入っていません。");
+      navigate("/");
+      return;
+    }
+
+    // 決済方法が選択されていない場合（フォールバック）
+    if (!selectedPayment || selectedPayment === "") {
+      alert("決済方法を選択してください。");
+      return;
+    }
+
+    // 注文確定の確認ダイアログ
+    const confirmOrder = window.confirm(
+      "注文を確定しますか？\n\n" +
+        "合計金額: ¥" +
+        (getTotalPrice() ? getTotalPrice().toLocaleString() : "0")
+    );
+
+    if (confirmOrder) {
+      // 注文確定処理（デモなので実際の決済は行わない）
+      console.log("注文が確定されました");
+      console.log("決済方法: " + selectedPayment);
+      console.log("合計金額: " + getTotalPrice());
+
+      // 注文完了状態にする
+      setIsOrderCompleted(true);
+
+      // カートを空にする
+      clearCart();
+    }
+  };
+
+  // お届け先入力ページに戻るハンドラー
+  const handleBackToShipping = () => {
+    navigate("/shipping");
+  };
+
+  // トップページに戻るハンドラー
+  const handleBackToTop = () => {
+    navigate("/");
+  };
+
+  // 注文完了後の画面を表示する
+  if (isOrderCompleted) {
+    return (
+      <div style={{ padding: "20px", maxWidth: "700px", margin: "0 auto" }}>
+        <div
+          style={{
+            textAlign: "center",
+            padding: "60px 20px",
+            backgroundColor: "#f0fff0",
+            borderRadius: "8px",
+            border: "2px solid #2ecc71",
+          }}
+        >
+          {/* 完了アイコン */}
+          <div style={{ fontSize: "60px", marginBottom: "20px" }}>✅</div>
+
+          {/* 完了メッセージ */}
+          <h1 style={{ color: "#2ecc71", marginBottom: "15px" }}>
+            ご注文ありがとうございます！
+          </h1>
+
+          {/* 説明文 */}
+          <p style={{ fontSize: "16px", color: "#666", marginBottom: "30px" }}>
+            ご注文を受け付けました。
+            <br />
+            確認メールをお送りしますのでご確認ください。
+            <br />
+            （デモのため実際にはメールは送信されません）
+          </p>
+
+          {/* トップに戻るボタン */}
+          <button
+            onClick={handleBackToTop}
+            style={{
+              padding: "12px 40px",
+              backgroundColor: "#3498db",
+              color: "white",
+              border: "none",
+              borderRadius: "5px",
+              cursor: "pointer",
+              fontSize: "16px",
+            }}
+          >
+            トップページに戻る
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div style={{ padding: "20px", maxWidth: "700px", margin: "0 auto" }}>
+      {/* ページのヘッダー部分 */}
+      <div
+        style={{
+          marginBottom: "30px",
+          borderBottom: "2px solid #333",
+          paddingBottom: "15px",
+        }}
+      >
+        <h1>💰 決済方法の選択</h1>
+      </div>
+
+      {/* 決済方法の選択肢を表示する */}
+      <div style={{ marginBottom: "30px" }}>
+        {paymentMethods && paymentMethods.length > 0 ? (
+          // 決済方法の選択肢がある場合
+          paymentMethods.map((method) => {
+            // 念のためnullチェック（フォールバック）
+            if (!method || !method.id) {
+              return null;
+            }
+
+            // この決済方法が選択されているかどうか
+            const isSelected = selectedPayment === method.id;
+
+            return (
+              <div
+                key={method.id}
+                onClick={() => handleSelectPayment(method.id)}
+                style={{
+                  padding: "20px",
+                  marginBottom: "10px",
+                  border: isSelected
+                    ? "3px solid #ff6600"
+                    : "1px solid #ddd",
+                  borderRadius: "8px",
+                  backgroundColor: isSelected ? "#fff8f0" : "#fff",
+                  cursor: "pointer",
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "15px",
+                  transition: "all 0.2s",
+                }}
+              >
+                {/* アイコン */}
+                <span style={{ fontSize: "30px" }}>
+                  {method.icon || "💳"}
+                </span>
+
+                {/* 決済方法の情報 */}
+                <div style={{ flex: 1 }}>
+                  {/* 決済方法名 */}
+                  <h3 style={{ margin: "0 0 5px 0" }}>
+                    {method.name || "不明な決済方法"}
+                  </h3>
+
+                  {/* 説明文 */}
+                  <p style={{ margin: 0, color: "#666", fontSize: "14px" }}>
+                    {method.description || ""}
+                  </p>
+                </div>
+
+                {/* 選択マーク */}
+                <div
+                  style={{
+                    width: "24px",
+                    height: "24px",
+                    borderRadius: "50%",
+                    border: isSelected
+                      ? "2px solid #ff6600"
+                      : "2px solid #ccc",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                  }}
+                >
+                  {isSelected && (
+                    <div
+                      style={{
+                        width: "14px",
+                        height: "14px",
+                        borderRadius: "50%",
+                        backgroundColor: "#ff6600",
+                      }}
+                    />
+                  )}
+                </div>
+              </div>
+            );
+          })
+        ) : (
+          // 決済方法の選択肢がない場合（フォールバック）
+          <p>利用可能な決済方法がありません。</p>
+        )}
+      </div>
+
+      {/* 注文内容のサマリー */}
+      <div
+        style={{
+          padding: "20px",
+          backgroundColor: "#f9f9f9",
+          borderRadius: "8px",
+          marginBottom: "20px",
+        }}
+      >
+        <h3 style={{ marginTop: 0 }}>ご注文内容</h3>
+
+        {/* カートの中身を表示する */}
+        {cartItems && cartItems.length > 0 ? (
+          cartItems.map((item) => {
+            // 念のためnullチェック（フォールバック）
+            if (!item || !item.product) {
+              return null;
+            }
+
+            return (
+              <div
+                key={item.product.id}
+                style={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  padding: "5px 0",
+                  borderBottom: "1px solid #eee",
+                }}
+              >
+                <span>
+                  {item.product.name || "名称未設定"} × {item.quantity || 0}
+                </span>
+                <span>
+                  ¥
+                  {item.product.price && item.quantity
+                    ? (item.product.price * item.quantity).toLocaleString()
+                    : "---"}
+                </span>
+              </div>
+            );
+          })
+        ) : (
+          // カートが空の場合（フォールバック）
+          <p>カートに商品がありません。</p>
+        )}
+
+        {/* 合計金額 */}
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "space-between",
+            marginTop: "15px",
+            paddingTop: "10px",
+            borderTop: "2px solid #333",
+            fontWeight: "bold",
+            fontSize: "18px",
+          }}
+        >
+          <span>合計</span>
+          <span>
+            ¥
+            {getTotalPrice() !== undefined && getTotalPrice() !== null
+              ? getTotalPrice().toLocaleString()
+              : "0"}
+          </span>
+        </div>
+      </div>
+
+      {/* ボタン群 */}
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          marginTop: "20px",
+        }}
+      >
+        {/* お届け先入力に戻るボタン */}
+        <button
+          onClick={handleBackToShipping}
+          style={{
+            padding: "12px 30px",
+            backgroundColor: "#95a5a6",
+            color: "white",
+            border: "none",
+            borderRadius: "5px",
+            cursor: "pointer",
+            fontSize: "16px",
+          }}
+        >
+          ← お届け先に戻る
+        </button>
+
+        {/* 注文を確定するボタン */}
+        <button
+          onClick={handleConfirmOrder}
+          disabled={!selectedPayment || selectedPayment === ""}
+          style={{
+            padding: "12px 30px",
+            backgroundColor:
+              selectedPayment && selectedPayment !== ""
+                ? "#e74c3c"
+                : "#ccc",
+            color: "white",
+            border: "none",
+            borderRadius: "5px",
+            cursor:
+              selectedPayment && selectedPayment !== ""
+                ? "pointer"
+                : "not-allowed",
+            fontSize: "16px",
+            fontWeight: "bold",
+          }}
+        >
+          注文を確定する
+        </button>
+      </div>
+    </div>
+  );
+};
+
+// コンポーネントをエクスポートする
+export default Payment;

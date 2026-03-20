@@ -1,26 +1,46 @@
-import React from 'react';
-import logo from './logo.svg';
-import './App.css';
+// ====================================
+// アプリケーションのメインコンポーネント
+// ルーティングの設定を行う
+// ====================================
 
+import React from "react";
+import { Routes, Route } from "react-router-dom";
+import ProductList from "./pages/ProductList";
+import Cart from "./pages/Cart";
+import Shipping from "./pages/Shipping";
+import Payment from "./pages/Payment";
+
+// Appコンポーネント
+// 各ページへのルーティングを定義する
 function App() {
   return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.tsx</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
+    <div
+      style={{
+        minHeight: "100vh",
+        backgroundColor: "#f5f5f5",
+        fontFamily: "sans-serif",
+      }}
+    >
+      {/* ルーティングの設定 */}
+      <Routes>
+        {/* 商品一覧ページ（トップページ） */}
+        <Route path="/" element={<ProductList />} />
+
+        {/* カートページ */}
+        <Route path="/cart" element={<Cart />} />
+
+        {/* お届け先入力ページ */}
+        <Route path="/shipping" element={<Shipping />} />
+
+        {/* 決済方法選択ページ */}
+        <Route path="/payment" element={<Payment />} />
+
+        {/* 上のどれにも一致しない場合はトップページを表示する（フォールバック） */}
+        <Route path="*" element={<ProductList />} />
+      </Routes>
     </div>
   );
 }
 
+// コンポーネントをエクスポートする
 export default App;
