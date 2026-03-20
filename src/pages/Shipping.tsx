@@ -36,20 +36,24 @@ const Shipping: React.FC = () => {
   const { cartItems } = useCart();
 
   // フォームの入力値を管理するstate
-  // 初期値は全部空文字にしておく
+  // 検証用にデフォルト値を入れておく
   const [shippingInfo, setShippingInfo] = useState<ShippingInfo>({
-    lastName: "",
-    firstName: "",
-    postalCode: "",
-    prefecture: "",
-    city: "",
-    address: "",
-    phone: "",
-    email: "",
+    lastName: "山田",
+    firstName: "太郎",
+    postalCode: "100-0001",
+    prefecture: "東京都",
+    city: "千代田区",
+    address: "千代田1-1-1 テストマンション 101号室",
+    phone: "090-1234-5678",
+    email: "yamada.taro@example.com",
   });
 
   // バリデーションエラーのメッセージを管理するstate
   const [errors, setErrors] = useState<{ [key: string]: string }>({});
+
+  // 選択された配送方法を管理するstate
+  // 検証用にデフォルトで宅急便を選択しておく
+  const [selectedShippingMethod, setSelectedShippingMethod] = useState<string>("takkyubin");
 
   // 入力値が変更されたときのハンドラー
   const handleChange = (
@@ -124,6 +128,11 @@ const Shipping: React.FC = () => {
       newErrors.email = "メールアドレスを入力してください";
     }
 
+    // 配送方法のチェック
+    if (!selectedShippingMethod || selectedShippingMethod === "") {
+      newErrors.shippingMethod = "配送方法を選択してください";
+    }
+
     // エラーをstateにセットする
     setErrors(newErrors);
 
@@ -164,6 +173,84 @@ const Shipping: React.FC = () => {
   const handleBackToCart = () => {
     navigate("/cart");
   };
+
+  // 配送方法が選択されたときのハンドラー
+  const handleSelectShippingMethod = (methodId: string) => {
+    // 念のためmethodIdが存在するかチェック（フォールバック）
+    if (!methodId) {
+      console.log("配送方法のIDが取得できませんでした");
+      return;
+    }
+    setSelectedShippingMethod(methodId);
+
+    // エラーメッセージをクリアする
+    if (errors.shippingMethod) {
+      const newErrors = { ...errors };
+      delete newErrors.shippingMethod;
+      setErrors(newErrors);
+    }
+  };
+
+  // 配送方法の選択肢リスト
+  // 各配送方法のID、名前、説明、送料、お届け日数を定義する
+  const shippingMethods = [
+    {
+      id: "nekopos",
+      name: "ネコポス",
+      description: "ポストに届くから受け取り不要。小さい荷物に最適。A4サイズ・厚さ3cm以内。",
+      price: 385,
+      deliveryDays: "1〜2日",
+      icon: "🐱",
+    },
+    {
+      id: "takkyubin",
+      name: "宅急便",
+      description: "対面でのお届け。日時指定が可能です。",
+      price: 930,
+      deliveryDays: "1〜2日",
+      icon: "🚚",
+    },
+    {
+      id: "takkyubin_compact",
+      name: "宅急便コンパクト",
+      description: "専用BOXで届く宅急便。小〜中サイズの荷物に。",
+      price: 610,
+      deliveryDays: "1〜2日",
+      icon: "📦",
+    },
+    {
+      id: "yu_packet",
+      name: "ゆうパケット",
+      description: "郵便受けに届く配送方法。厚さ3cm以内・1kg以内。",
+      price: 250,
+      deliveryDays: "2〜3日",
+      icon: "📮",
+    },
+    {
+      id: "yu_pack",
+      name: "ゆうパック",
+      description: "日本郵便の宅配便。大きい荷物にも対応。日時指定OK。",
+      price: 870,
+      deliveryDays: "1〜3日",
+      icon: "📫",
+    },
+    {
+      id: "click_post",
+      name: "クリックポスト",
+      description: "全国一律料金でポスト投函。追跡番号付き。長辺34cm以内・厚さ3cm以内。",
+      price: 185,
+      deliveryDays: "2〜4日",
+      icon: "✉️",
+    },
+    {
+      id: "sagawa_express",
+      name: "佐川急便",
+      description: "飛脚宅配便。大型の荷物にも対応可能。",
+      price: 990,
+      deliveryDays: "1〜3日",
+      icon: "🏃",
+    },
+  ];
 
   // 都道府県の選択肢リスト
   const prefectures = [
@@ -371,6 +458,120 @@ const Shipping: React.FC = () => {
           />
           {/* エラーメッセージ */}
           {errors.email && <p style={errorStyle}>{errors.email}</p>}
+        </div>
+
+        {/* 配送方法の選択 */}
+        <div style={{ marginBottom: "30px" }}>
+          <h2 style={{ borderBottom: "1px solid #ddd", paddingBottom: "10px" }}>
+            🚛 配送方法 <span style={{ color: "red", fontSize: "14px" }}>*</span>
+          </h2>
+
+          {/* 配送方法の選択肢を表示する */}
+          {shippingMethods && shippingMethods.length > 0 ? (
+            // 配送方法の選択肢がある場合
+            shippingMethods.map((method) => {
+              // 念のためnullチェック（フォールバック）
+              if (!method || !method.id) {
+                return null;
+              }
+
+              // この配送方法が選択されているかどうか
+              const isSelected = selectedShippingMethod === method.id;
+
+              return (
+                <div
+                  key={method.id}
+                  onClick={() => handleSelectShippingMethod(method.id)}
+                  style={{
+                    padding: "15px",
+                    marginBottom: "8px",
+                    border: isSelected
+                      ? "3px solid #2ecc71"
+                      : "1px solid #ddd",
+                    borderRadius: "8px",
+                    backgroundColor: isSelected ? "#f0fff0" : "#fff",
+                    cursor: "pointer",
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "12px",
+                  }}
+                >
+                  {/* 選択マーク（ラジオボタン風） */}
+                  <div
+                    style={{
+                      width: "22px",
+                      height: "22px",
+                      borderRadius: "50%",
+                      border: isSelected
+                        ? "2px solid #2ecc71"
+                        : "2px solid #ccc",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      flexShrink: 0,
+                    }}
+                  >
+                    {isSelected && (
+                      <div
+                        style={{
+                          width: "12px",
+                          height: "12px",
+                          borderRadius: "50%",
+                          backgroundColor: "#2ecc71",
+                        }}
+                      />
+                    )}
+                  </div>
+
+                  {/* アイコン */}
+                  <span style={{ fontSize: "24px", flexShrink: 0 }}>
+                    {method.icon || "📦"}
+                  </span>
+
+                  {/* 配送方法の情報 */}
+                  <div style={{ flex: 1 }}>
+                    {/* 配送方法名 */}
+                    <div style={{ fontWeight: "bold", fontSize: "16px" }}>
+                      {method.name || "不明な配送方法"}
+                    </div>
+
+                    {/* 説明文 */}
+                    <div style={{ color: "#666", fontSize: "13px", marginTop: "3px" }}>
+                      {method.description || ""}
+                    </div>
+
+                    {/* お届け日数 */}
+                    <div style={{ color: "#888", fontSize: "12px", marginTop: "2px" }}>
+                      お届け目安: {method.deliveryDays || "不明"}
+                    </div>
+                  </div>
+
+                  {/* 送料 */}
+                  <div
+                    style={{
+                      fontWeight: "bold",
+                      fontSize: "16px",
+                      color: "#e74c3c",
+                      whiteSpace: "nowrap",
+                      flexShrink: 0,
+                    }}
+                  >
+                    ¥{method.price !== undefined && method.price !== null
+                      ? method.price.toLocaleString()
+                      : "---"}
+                  </div>
+                </div>
+              );
+            })
+          ) : (
+            // 配送方法の選択肢がない場合（フォールバック）
+            <p>利用可能な配送方法がありません。</p>
+          )}
+
+          {/* 配送方法のエラーメッセージ */}
+          {errors.shippingMethod && (
+            <p style={errorStyle}>{errors.shippingMethod}</p>
+          )}
         </div>
 
         {/* ボタン群 */}

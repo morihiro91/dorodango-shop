@@ -20,7 +20,7 @@ const Payment: React.FC = () => {
   // 初期値は空文字（未選択の状態）
   const [selectedPayment, setSelectedPayment] = useState<string>("");
 
-  // 注文確定済みかどうかを管理するstate
+  // 注文確定済みかどうかを管理するstate（フォールバック用に残しておく）
   const [isOrderCompleted, setIsOrderCompleted] = useState<boolean>(false);
 
   // 決済方法の選択肢リスト
@@ -89,11 +89,58 @@ const Payment: React.FC = () => {
       console.log("決済方法: " + selectedPayment);
       console.log("合計金額: " + getTotalPrice());
 
-      // 注文完了状態にする
-      setIsOrderCompleted(true);
+      // 注文番号を生成する（デモ用のランダムな番号）
+      // 現在の日時をベースにして、ランダムな数字を付ける
+      const now = new Date();
+      const year = now.getFullYear();
+      const month = String(now.getMonth() + 1).padStart(2, "0");
+      const day = String(now.getDate()).padStart(2, "0");
+      const randomNum = Math.floor(Math.random() * 900000) + 100000; // 6桁のランダムな数字
+      const orderNumber = "ORD-" + year + month + day + "-" + randomNum;
+
+      // 注文日時を文字列にフォーマットする
+      const hours = String(now.getHours()).padStart(2, "0");
+      const minutes = String(now.getMinutes()).padStart(2, "0");
+      const seconds = String(now.getSeconds()).padStart(2, "0");
+      const orderDate =
+        year + "/" + month + "/" + day + " " + hours + ":" + minutes + ":" + seconds;
+
+      // 決済方法の名前を取得する
+      let paymentMethodName = "不明";
+      const foundMethod = paymentMethods.find((m) => m.id === selectedPayment);
+      if (foundMethod && foundMethod.name) {
+        paymentMethodName = foundMethod.name;
+      }
+
+      // 注文データを作成する（注文明細ページに渡すため）
+      // カートを空にする前にデータを取っておく
+      const orderItems = cartItems.map((item) => {
+        return {
+          name: item.product ? item.product.name || "名称未設定" : "名称未設定",
+          price: item.product ? item.product.price || 0 : 0,
+          quantity: item.quantity || 0,
+          image: item.product ? item.product.image || "" : "",
+        };
+      });
+
+      const orderData = {
+        orderNumber: orderNumber,
+        orderDate: orderDate,
+        items: orderItems,
+        totalPrice: getTotalPrice() || 0,
+        paymentMethodId: selectedPayment,
+        paymentMethodName: paymentMethodName,
+      };
 
       // カートを空にする
       clearCart();
+
+      // 注文完了状態にする（フォールバック用）
+      setIsOrderCompleted(true);
+
+      // 注文明細ページに遷移する
+      // navigateのstateに注文データを渡す
+      navigate("/order-detail", { state: orderData });
     }
   };
 
