@@ -48,12 +48,14 @@ const Navbar: React.FC = () => {
           onClick={handleGoToCart}
         >
           カート
-          {/* カートに商品がある場合はバッジを表示する（フォールバック付き） */}
-          {getTotalCount() > 0 && (
-            <span className="cart-badge">
-              {getTotalCount() || 0}
-            </span>
-          )}
+          {(() => {
+            const count = getTotalCount();
+            return count > 0 ? (
+              <span className="cart-badge">
+                {count}
+              </span>
+            ) : null;
+          })()}
         </button>
       </div>
     </nav>
