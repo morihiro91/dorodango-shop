@@ -23,6 +23,23 @@ const Payment: React.FC = () => {
   // 注文確定済みかどうかを管理するstate（フォールバック用に残しておく）
   const [isOrderCompleted, setIsOrderCompleted] = useState<boolean>(false);
 
+  // クーポンコードの入力値を管理するstate
+  const [couponCode, setCouponCode] = useState<string>("");
+
+  // 適用済みのクーポン情報を管理するstate
+  // 複数のクーポンを同時に適用できるように配列で管理する
+  const [appliedCoupons, setAppliedCoupons] = useState<{
+    code: string;
+    type: string; // "fixed"（固定値引き） or "free"（無料） or "percent"（割引率）
+    label: string; // 表示用のラベル
+  }[]>([]);
+
+  // クーポンのエラーメッセージを管理するstate
+  const [couponError, setCouponError] = useState<string>("");
+
+  // クーポンの適用成功メッセージを管理するstate
+  const [couponSuccess, setCouponSuccess] = useState<string>("");
+
   // 決済方法の選択肢リスト
   // 各決済方法にはIDと名前と説明文とアイコンと手数料がある
   const paymentMethods = [
@@ -56,6 +73,138 @@ const Payment: React.FC = () => {
     },
   ];
 
+  // クーポンコードを適用するハンドラー
+  const handleApplyCoupon = () => {
+    // 入力値が空の場合は何もしない（フォールバック）
+    if (!couponCode || couponCode.trim() === "") {
+      setCouponError("クーポンコードを入力してください。");
+      setCouponSuccess("");
+      return;
+    }
+
+    // 入力されたクーポンコードをトリムする
+    const trimmedCode = couponCode.trim();
+
+    // すでに同じクーポンが適用されている場合は何もしない（フォールバック）
+    const alreadyApplied = appliedCoupons.find((c) => c.code === trimmedCode);
+    if (alreadyApplied) {
+      setCouponError("このクーポンはすでに適用されています。");
+      setCouponSuccess("");
+      return;
+    }
+
+    // クーポンコードを判定する
+    // 0000: 100円引き
+    // 1111: 無料になる
+    // 2222: 10%OFF
+    // ※この3つは併用不可（どれか1つしか使えない）
+    const exclusiveCodes = ["0000", "1111", "2222"];
+
+    let newCoupon: { code: string; type: string; label: string } | null = null;
+
+    if (trimmedCode === "0000") {
+      newCoupon = {
+        code: "0000",
+        type: "fixed",
+        label: "100円引きクーポン",
+      };
+    } else if (trimmedCode === "1111") {
+      newCoupon = {
+        code: "1111",
+        type: "free",
+        label: "全額無料クーポン",
+      };
+    } else if (trimmedCode === "2222") {
+      newCoupon = {
+        code: "2222",
+        type: "percent",
+        label: "10%OFFクーポン",
+      };
+    }
+
+    if (newCoupon) {
+      // 併用不可クーポンのチェック
+      // 今から適用しようとしているクーポンが併用不可グループに含まれている場合、
+      // すでに同グループの別クーポンが適用されていたらエラーにする
+      if (exclusiveCodes.includes(newCoupon.code)) {
+        const conflicting = appliedCoupons.find((c) => exclusiveCodes.includes(c.code));
+        if (conflicting) {
+          setCouponError("「" + conflicting.label + "」と併用できません。先に解除してください。");
+          setCouponSuccess("");
+          return;
+        }
+      }
+
+      // クーポンを適用済みリストに追加する
+      setAppliedCoupons([...appliedCoupons, newCoupon]);
+      setCouponCode(""); // 入力欄をクリアして次のクーポンを入力できるようにする
+      setCouponError("");
+      setCouponSuccess("クーポン「" + newCoupon.label + "」を適用しました！");
+    } else {
+      // 該当するクーポンがない場合
+      setCouponError("無効なクーポンコードです。");
+      setCouponSuccess("");
+    }
+  };
+
+  // 指定したクーポンを解除するハンドラー
+  // 引数にクーポンコードを受け取って、そのクーポンだけ解除する
+  const handleRemoveCoupon = (codeToRemove: string) => {
+    // 指定されたコード以外のクーポンだけ残す
+    const updatedCoupons = appliedCoupons.filter((c) => c.code !== codeToRemove);
+    setAppliedCoupons(updatedCoupons);
+    setCouponError("");
+    setCouponSuccess("");
+  };
+
+  // クーポンによる合計割引額を計算する関数
+  // 複数のクーポンの割引を順番に計算して合計する
+  const getCouponDiscount = (): number => {
+    // クーポンが1つも適用されていない場合は0を返す（フォールバック）
+    if (!appliedCoupons || appliedCoupons.length === 0) {
+      return 0;
+    }
+
+    // 商品の合計金額を取得する
+    const subtotal = getTotalPrice() || 0;
+
+    // 手数料を取得する
+    const fee = getSelectedPaymentFee();
+
+    // 各クーポンの割引額を計算して合計する
+    let totalDiscount = 0;
+
+    for (let i = 0; i < appliedCoupons.length; i++) {
+      const coupon = appliedCoupons[i];
+
+      // 念のためnullチェック（フォールバック）
+      if (!coupon || !coupon.type) {
+        continue;
+      }
+
+      if (coupon.type === "fixed") {
+        // 100円引き
+        totalDiscount = totalDiscount + 100;
+      } else if (coupon.type === "free") {
+        // 全額無料 → 商品合計 + 手数料を全部引く
+        totalDiscount = subtotal + fee;
+        // 無料クーポンがある場合はこれ以上計算しても意味がないので抜ける
+        break;
+      } else if (coupon.type === "percent") {
+        // 10%OFF（商品合計の10%を引く、小数点以下は切り捨て）
+        totalDiscount = totalDiscount + Math.floor(subtotal * 0.1);
+      }
+    }
+
+    // 割引額が商品合計+手数料を超えないようにする（フォールバック）
+    const maxDiscount = subtotal + fee;
+    if (totalDiscount > maxDiscount) {
+      return maxDiscount;
+    }
+
+    return totalDiscount;
+  };
+
   // 選択された決済方法の手数料を取得する関数
   const getSelectedPaymentFee = (): number => {
     // 決済方法が選択されていない場合は0を返す（フォールバック）
@@ -79,7 +228,7 @@ const Payment: React.FC = () => {
     return foundMethod.fee;
   };
 
-  // 注文の総合計金額を計算する関数（商品合計 + 手数料）
+  // 注文の総合計金額を計算する関数（商品合計 + 手数料 - クーポン割引）
   const getGrandTotal = (): number => {
     // 商品の合計金額を取得する（nullの場合は0にする、フォールバック）
     const subtotal = getTotalPrice() || 0;
@@ -87,8 +236,15 @@ const Payment: React.FC = () => {
     // 手数料を取得する
     const fee = getSelectedPaymentFee();
 
-    // 合計を計算して返す
-    return subtotal + fee;
+    // クーポン割引を取得する
+    const discount = getCouponDiscount();
+
+    // 合計を計算して返す（0未満にはならないようにする、フォールバック）
+    const total = subtotal + fee - discount;
+    if (total < 0) {
+      return 0;
+    }
+    return total;
   };
 
   // 決済方法が選択されたときのハンドラー
@@ -117,14 +273,21 @@ const Payment: React.FC = () => {
     }
 
     // 注文確定の確認ダイアログ
-    // 手数料を含めた総合計を表示する
+    // 手数料・クーポン割引を含めた総合計を表示する
     const fee = getSelectedPaymentFee();
+    const discount = getCouponDiscount();
     const grandTotal = getGrandTotal();
     let confirmMessage = "注文を確定しますか？\n\n";
     confirmMessage = confirmMessage + "商品小計: ¥" + (getTotalPrice() ? getTotalPrice().toLocaleString() : "0") + "\n";
     // 手数料がある場合のみ手数料の行を表示する
     if (fee > 0) {
       confirmMessage = confirmMessage + "決済手数料: ¥" + fee.toLocaleString() + "\n";
+    }
+    // クーポン割引がある場合のみクーポンの行を表示する
+    if (appliedCoupons && appliedCoupons.length > 0 && discount > 0) {
+      // 適用中のクーポン名を全部つなげて表示する
+      const couponNames = appliedCoupons.map((c) => c.label).join("、");
+      confirmMessage = confirmMessage + "クーポン割引（" + couponNames + "）: -¥" + discount.toLocaleString() + "\n";
     }
     confirmMessage = confirmMessage + "合計金額: ¥" + (grandTotal ? grandTotal.toLocaleString() : "0");
     const confirmOrder = window.confirm(confirmMessage);
@@ -361,6 +524,143 @@ const Payment: React.FC = () => {
         )}
       </div>
 
+      {/* クーポンコード入力セクション */}
+      <div
+        style={{
+          padding: "20px",
+          backgroundColor: "#fff",
+          borderRadius: "8px",
+          border: "1px solid #ddd",
+          marginBottom: "20px",
+        }}
+      >
+        <h3 style={{ marginTop: 0, marginBottom: "15px" }}>🎫 クーポンコード</h3>
+
+        {/* 適用済みクーポンの一覧を表示する */}
+        {appliedCoupons && appliedCoupons.length > 0 && (
+          <div style={{ marginBottom: "12px" }}>
+            {appliedCoupons.map((coupon) => {
+              // 念のためnullチェック（フォールバック）
+              if (!coupon || !coupon.code) {
+                return null;
+              }
+
+              return (
+                <div
+                  key={coupon.code}
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    padding: "10px 15px",
+                    marginBottom: "8px",
+                    backgroundColor: "#f0fff0",
+                    borderRadius: "6px",
+                    border: "1px solid #2ecc71",
+                  }}
+                >
+                  <div>
+                    {/* クーポン名 */}
+                    <div style={{ fontWeight: "bold", color: "#2ecc71", fontSize: "14px" }}>
+                      ✅ {coupon.label || "不明なクーポン"}
+                    </div>
+                    {/* クーポンコード */}
+                    <div style={{ fontSize: "12px", color: "#888", marginTop: "2px" }}>
+                      コード: {coupon.code}
+                    </div>
+                  </div>
+
+                  {/* クーポン解除ボタン */}
+                  <button
+                    onClick={() => handleRemoveCoupon(coupon.code)}
+                    style={{
+                      padding: "5px 12px",
+                      backgroundColor: "#e74c3c",
+                      color: "white",
+                      border: "none",
+                      borderRadius: "4px",
+                      cursor: "pointer",
+                      fontSize: "12px",
+                    }}
+                  >
+                    解除
+                  </button>
+                </div>
+              );
+            })}
+
+            {/* 合計割引額の表示 */}
+            <div style={{ fontSize: "14px", color: "#e74c3c", fontWeight: "bold", marginTop: "4px" }}>
+              合計割引: -¥{getCouponDiscount().toLocaleString()}
+            </div>
+          </div>
+        )}
+
+        {/* クーポンコード入力フォーム（常に表示して追加入力できるようにする） */}
+        <div>
+          <div style={{ display: "flex", gap: "10px", alignItems: "center" }}>
+            {/* 入力フィールド */}
+            <input
+              type="text"
+              value={couponCode || ""} // undefinedの場合は空文字にする（フォールバック）
+              onChange={(e) => {
+                // 念のためイベントが取得できるかチェック（フォールバック）
+                if (e && e.target) {
+                  setCouponCode(e.target.value || "");
+                  // 入力が変わったらエラーをクリアする
+                  setCouponError("");
+                  setCouponSuccess("");
+                }
+              }}
+              placeholder={
+                appliedCoupons && appliedCoupons.length > 0
+                  ? "別のクーポンコードを追加"
+                  : "クーポンコードを入力"
+              }
+              style={{
+                flex: 1,
+                padding: "10px 12px",
+                border: couponError ? "2px solid #e74c3c" : "1px solid #ccc",
+                borderRadius: "4px",
+                fontSize: "16px",
+                boxSizing: "border-box",
+              }}
+            />
+
+            {/* 適用ボタン */}
+            <button
+              onClick={handleApplyCoupon}
+              style={{
+                padding: "10px 20px",
+                backgroundColor: "#3498db",
+                color: "white",
+                border: "none",
+                borderRadius: "4px",
+                cursor: "pointer",
+                fontSize: "14px",
+                whiteSpace: "nowrap",
+              }}
+            >
+              適用する
+            </button>
+          </div>
+
+          {/* エラーメッセージ */}
+          {couponError && couponError !== "" && (
+            <p style={{ color: "#e74c3c", fontSize: "13px", marginTop: "8px", marginBottom: "0" }}>
+              {couponError}
+            </p>
+          )}
+
+          {/* 成功メッセージ */}
+          {couponSuccess && couponSuccess !== "" && (
+            <p style={{ color: "#2ecc71", fontSize: "13px", marginTop: "8px", marginBottom: "0" }}>
+              {couponSuccess}
+            </p>
+          )}
+        </div>
+      </div>
+
       {/* 注文内容のサマリー */}
       <div
         style={{
@@ -445,6 +745,22 @@ const Payment: React.FC = () => {
                 : "¥0（無料）"}
           </span>
         </div>
+
+        {/* クーポン割引 */}
+        {appliedCoupons && appliedCoupons.length > 0 && getCouponDiscount() > 0 && (
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "space-between",
+              padding: "5px 0",
+              color: "#2ecc71",
+              fontWeight: "bold",
+            }}
+          >
+            <span>クーポン割引（{appliedCoupons.map((c) => c.label).join("、")}）</span>
+            <span>-¥{getCouponDiscount().toLocaleString()}</span>
+          </div>
+        )}
 
         {/* 総合計金額 */}
         <div
