@@ -85,19 +85,12 @@ const Payment: React.FC = () => {
     // 入力されたクーポンコードをトリムする
     const trimmedCode = couponCode.trim();
 
-    // すでに同じクーポンが適用されている場合は何もしない（フォールバック）
-    const alreadyApplied = appliedCoupons.find((c) => c.code === trimmedCode);
-    if (alreadyApplied) {
-      setCouponError("このクーポンはすでに適用されています。");
-      setCouponSuccess("");
-      return;
-    }
-
     // クーポンコードを判定する
     // 0000: 100円引き
     // 1111: 無料になる
     // 2222: 10%OFF
     // ※この3つは併用不可（どれか1つしか使えない）
+    // 3333: デニムジーンズ1000円引き（1つにつき1枚、複数枚使用可能）
     const exclusiveCodes = ["0000", "1111", "2222"];
 
     let newCoupon: { code: string; type: string; label: string } | null = null;
@@ -120,6 +113,12 @@ const Payment: React.FC = () => {
         type: "percent",
         label: "10%OFFクーポン",
       };
+    } else if (trimmedCode === "3333") {
+      newCoupon = {
+        code: "3333",
+        type: "item_fixed",
+        label: "デニムジーンズ1000円引き",
+      };
     }
 
     if (newCoupon) {
@@ -127,9 +126,60 @@ const Payment: React.FC = () => {
       // 今から適用しようとしているクーポンが併用不可グループに含まれている場合、
       // すでに同グループの別クーポンが適用されていたらエラーにする
       if (exclusiveCodes.includes(newCoupon.code)) {
+        // すでに同じコードが適用されているかチェック
+        const alreadyApplied = appliedCoupons.find((c) => c.code === trimmedCode);
+        if (alreadyApplied) {
+          setCouponError("このクーポンはすでに適用されています。");
+          setCouponSuccess("");
+          return;
+        }
+
         const conflicting = appliedCoupons.find((c) => exclusiveCodes.includes(c.code));
         if (conflicting) {
           setCouponError("「" + conflicting.label + "」と併用できません。先に解除してください。");
+          setCouponSuccess("");
+          return;
+        }
+      }
+
+      // 3333（デニムジーンズ1000円引き）の場合の特別チェック
+      if (newCoupon.code === "3333") {
+        // カートにデニムジーンズ（商品ID:2）が入っているか確認する
+        const jeansItem = cartItems.find((item) => {
+          // 念のためnullチェック（フォールバック）
+          if (!item || !item.product) {
+            return false;
+          }
+          return item.product.id === 2;
+        });
+
+        // デニムジーンズがカートに入っていない場合はエラー
+        if (!jeansItem) {
+          setCouponError("カートにデニムジーンズが入っていないため、このクーポンは使えません。");
+          setCouponSuccess("");
+          return;
+        }
+
+        // デニムジーンズの数量を取得する
+        const jeansQuantity = jeansItem.quantity || 0;
+
+        // すでに適用されている3333クーポンの枚数を数える
+        let applied3333Count = 0;
+        for (let i = 0; i < appliedCoupons.length; i++) {
+          if (appliedCoupons[i] && appliedCoupons[i].code === "3333") {
+            applied3333Count = applied3333Count + 1;
+          }
+        }
+
+        // デニムジーンズの数量分しか使えない（1つにつき1枚）
+        if (applied3333Count >= jeansQuantity) {
+          setCouponError(
+            "デニムジーンズ1つにつき1枚までです。（現在" +
+              jeansQuantity +
+              "個に対して" +
+              applied3333Count +
+              "枚適用済み）"
+          );
           setCouponSuccess("");
           return;
         }
@@ -148,10 +198,15 @@ const Payment: React.FC = () => {
   };
 
   // 指定したクーポンを解除するハンドラー
-  // 引数にクーポンコードを受け取って、そのクーポンだけ解除する
-  const handleRemoveCoupon = (codeToRemove: string) => {
-    // 指定されたコード以外のクーポンだけ残す
-    const updatedCoupons = appliedCoupons.filter((c) => c.code !== codeToRemove);
+  // 引数にインデックスを受け取って、その1枚だけ解除する
+  // ※同じコードのクーポンが複数ある場合（3333など）に1枚ずつ解除するためインデックスを使う
+  const handleRemoveCoupon = (indexToRemove: number) => {
+    // インデックスが範囲外の場合は何もしない（フォールバック）
+    if (indexToRemove < 0 || indexToRemove >= appliedCoupons.length) {
+      return;
+    }
+    // 指定されたインデックスのクーポンだけ除外する
+    const updatedCoupons = appliedCoupons.filter((_c, index) => index !== indexToRemove);
     setAppliedCoupons(updatedCoupons);
     setCouponError("");
     setCouponSuccess("");
@@ -193,6 +248,9 @@ const Payment: React.FC = () => {
       } else if (coupon.type === "percent") {
         // 10%OFF（商品合計の10%を引く、小数点以下は切り捨て）
         totalDiscount = totalDiscount + Math.floor(subtotal * 0.1);
+      } else if (coupon.type === "item_fixed") {
+        // デニムジーンズ1000円引き（1枚につき1000円引き）
+        totalDiscount = totalDiscount + 1000;
       }
     }
 
@@ -539,7 +597,7 @@ const Payment: React.FC = () => {
         {/* 適用済みクーポンの一覧を表示する */}
         {appliedCoupons && appliedCoupons.length > 0 && (
           <div style={{ marginBottom: "12px" }}>
-            {appliedCoupons.map((coupon) => {
+            {appliedCoupons.map((coupon, couponIndex) => {
               // 念のためnullチェック（フォールバック）
               if (!coupon || !coupon.code) {
                 return null;
@@ -547,7 +605,7 @@ const Payment: React.FC = () => {
 
               return (
                 <div
-                  key={coupon.code}
+                  key={coupon.code + "-" + couponIndex}
                   style={{
                     display: "flex",
                     alignItems: "center",
@@ -570,9 +628,9 @@ const Payment: React.FC = () => {
                     </div>
                   </div>
 
-                  {/* クーポン解除ボタン */}
+                  {/* クーポン解除ボタン（インデックスで1枚ずつ解除する） */}
                   <button
-                    onClick={() => handleRemoveCoupon(coupon.code)}
+                    onClick={() => handleRemoveCoupon(couponIndex)}
                     style={{
                       padding: "5px 12px",
                       backgroundColor: "#e74c3c",
