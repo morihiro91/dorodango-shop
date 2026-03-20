@@ -91,7 +91,17 @@ const Payment: React.FC = () => {
     // 2222: 10%OFF
     // ※この3つは併用不可（どれか1つしか使えない）
     // 3333: デニムジーンズ1000円引き（1つにつき1枚、複数枚使用可能）
+    // 5555: 小物・アクセサリー対象 2,400円以上購入で400円OFF（対象: トートバッグ、キャップ、ネクタイ、ソックス）
+    // 6666: ウェア・シューズ対象 14,000円以上購入で2,000円OFF（対象: Tシャツ、ジーンズ、スニーカー、セーター）
     const exclusiveCodes = ["0000", "1111", "2222"];
+
+    // 5555の対象商品IDリスト（小物・アクセサリー）
+    // キャンバストートバッグ(4), ナイロンキャップ(6), シルクネクタイ(7), コットンソックス(8)
+    const accessoryTargetIds = [4, 6, 7, 8];
+
+    // 6666の対象商品IDリスト（ウェア・シューズ）
+    // プレミアムTシャツ(1), デニムジーンズ(2), レザースニーカー(3), ウールニットセーター(5)
+    const wearTargetIds = [1, 2, 3, 5];
 
     let newCoupon: { code: string; type: string; label: string } | null = null;
 
@@ -118,6 +128,18 @@ const Payment: React.FC = () => {
         code: "3333",
         type: "item_fixed",
         label: "デニムジーンズ1000円引き",
+      };
+    } else if (trimmedCode === "5555") {
+      newCoupon = {
+        code: "5555",
+        type: "target_fixed_400",
+        label: "小物2,400円以上で400円OFF",
+      };
+    } else if (trimmedCode === "6666") {
+      newCoupon = {
+        code: "6666",
+        type: "target_fixed_2000",
+        label: "ウェア14,000円以上で2,000円OFF",
       };
     }
 
@@ -179,6 +201,104 @@ const Payment: React.FC = () => {
               "個に対して" +
               applied3333Count +
               "枚適用済み）"
+          );
+          setCouponSuccess("");
+          return;
+        }
+      }
+
+      // 5555（小物・アクセサリー対象 2,400円以上で400円OFF）の場合の特別チェック
+      if (newCoupon.code === "5555") {
+        // すでに5555が適用されている場合は1枚しか使えない
+        const alreadyApplied5555 = appliedCoupons.find((c) => c.code === "5555");
+        if (alreadyApplied5555) {
+          setCouponError("このクーポンはすでに適用されています。");
+          setCouponSuccess("");
+          return;
+        }
+
+        // 対象商品の合計金額を計算する
+        let accessoryTotal = 0;
+        for (let i = 0; i < cartItems.length; i++) {
+          const item = cartItems[i];
+          // 念のためnullチェック（フォールバック）
+          if (!item || !item.product) {
+            continue;
+          }
+          // 対象商品かどうかチェックする
+          if (accessoryTargetIds.includes(item.product.id)) {
+            const itemPrice = item.product.price || 0;
+            const itemQuantity = item.quantity || 0;
+            accessoryTotal = accessoryTotal + itemPrice * itemQuantity;
+          }
+        }
+
+        // 対象商品がカートに入っていない場合はエラー
+        if (accessoryTotal === 0) {
+          setCouponError(
+            "対象商品（トートバッグ、キャップ、ネクタイ、ソックス）がカートに入っていません。"
+          );
+          setCouponSuccess("");
+          return;
+        }
+
+        // 対象商品の合計が2,400円未満の場合はエラー
+        if (accessoryTotal < 2400) {
+          setCouponError(
+            "対象商品の合計が¥" +
+              accessoryTotal.toLocaleString() +
+              "です。¥2,400以上でご利用いただけます。（あと¥" +
+              (2400 - accessoryTotal).toLocaleString() +
+              "）"
+          );
+          setCouponSuccess("");
+          return;
+        }
+      }
+
+      // 6666（ウェア・シューズ対象 14,000円以上で2,000円OFF）の場合の特別チェック
+      if (newCoupon.code === "6666") {
+        // すでに6666が適用されている場合は1枚しか使えない
+        const alreadyApplied6666 = appliedCoupons.find((c) => c.code === "6666");
+        if (alreadyApplied6666) {
+          setCouponError("このクーポンはすでに適用されています。");
+          setCouponSuccess("");
+          return;
+        }
+
+        // 対象商品の合計金額を計算する
+        let wearTotal = 0;
+        for (let i = 0; i < cartItems.length; i++) {
+          const item = cartItems[i];
+          // 念のためnullチェック（フォールバック）
+          if (!item || !item.product) {
+            continue;
+          }
+          // 対象商品かどうかチェックする
+          if (wearTargetIds.includes(item.product.id)) {
+            const itemPrice = item.product.price || 0;
+            const itemQuantity = item.quantity || 0;
+            wearTotal = wearTotal + itemPrice * itemQuantity;
+          }
+        }
+
+        // 対象商品がカートに入っていない場合はエラー
+        if (wearTotal === 0) {
+          setCouponError(
+            "対象商品（Tシャツ、ジーンズ、スニーカー、セーター）がカートに入っていません。"
+          );
+          setCouponSuccess("");
+          return;
+        }
+
+        // 対象商品の合計が14,000円未満の場合はエラー
+        if (wearTotal < 14000) {
+          setCouponError(
+            "対象商品の合計が¥" +
+              wearTotal.toLocaleString() +
+              "です。¥14,000以上でご利用いただけます。（あと¥" +
+              (14000 - wearTotal).toLocaleString() +
+              "）"
           );
           setCouponSuccess("");
           return;
@@ -251,6 +371,12 @@ const Payment: React.FC = () => {
       } else if (coupon.type === "item_fixed") {
         // デニムジーンズ1000円引き（1枚につき1000円引き）
         totalDiscount = totalDiscount + 1000;
+      } else if (coupon.type === "target_fixed_400") {
+        // 小物・アクセサリー対象 400円引き
+        totalDiscount = totalDiscount + 400;
+      } else if (coupon.type === "target_fixed_2000") {
+        // ウェア・シューズ対象 2000円引き
+        totalDiscount = totalDiscount + 2000;
       }
     }
 
