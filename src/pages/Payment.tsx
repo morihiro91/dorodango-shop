@@ -24,32 +24,72 @@ const Payment: React.FC = () => {
   const [isOrderCompleted, setIsOrderCompleted] = useState<boolean>(false);
 
   // 決済方法の選択肢リスト
+  // 各決済方法にはIDと名前と説明文とアイコンと手数料がある
   const paymentMethods = [
     {
       id: "credit_card",
       name: "クレジットカード",
       description: "VISA / Mastercard / JCB / American Express",
       icon: "💳",
+      fee: 0, // クレジットカードは手数料なし
     },
     {
       id: "convenience",
       name: "コンビニ払い",
       description: "セブンイレブン / ローソン / ファミリーマート",
       icon: "🏪",
+      fee: 220, // コンビニ払いの手数料は220円
     },
     {
       id: "bank_transfer",
       name: "銀行振込",
-      description: "指定の口座にお振込みください",
+      description: "指定の口座にお振込みください（振込手数料はお客様負担）",
       icon: "🏦",
+      fee: 440, // 銀行振込の手数料は440円
     },
     {
       id: "cash_on_delivery",
       name: "代金引換",
-      description: "商品お届け時にお支払い（手数料330円）",
+      description: "商品お届け時にお支払い",
       icon: "📦",
+      fee: 330, // 代金引換の手数料は330円
     },
   ];
+
+  // 選択された決済方法の手数料を取得する関数
+  const getSelectedPaymentFee = (): number => {
+    // 決済方法が選択されていない場合は0を返す（フォールバック）
+    if (!selectedPayment || selectedPayment === "") {
+      return 0;
+    }
+
+    // 選択された決済方法を探す
+    const foundMethod = paymentMethods.find((m) => m.id === selectedPayment);
+
+    // 見つからない場合は0を返す（フォールバック）
+    if (!foundMethod) {
+      return 0;
+    }
+
+    // 手数料がundefinedやnullの場合は0を返す（フォールバック）
+    if (foundMethod.fee === undefined || foundMethod.fee === null) {
+      return 0;
+    }
+
+    return foundMethod.fee;
+  };
+
+  // 注文の総合計金額を計算する関数（商品合計 + 手数料）
+  const getGrandTotal = (): number => {
+    // 商品の合計金額を取得する（nullの場合は0にする、フォールバック）
+    const subtotal = getTotalPrice() || 0;
+
+    // 手数料を取得する
+    const fee = getSelectedPaymentFee();
+
+    // 合計を計算して返す
+    return subtotal + fee;
+  };
 
   // 決済方法が選択されたときのハンドラー
   const handleSelectPayment = (paymentId: string) => {
@@ -77,11 +117,17 @@ const Payment: React.FC = () => {
     }
 
     // 注文確定の確認ダイアログ
-    const confirmOrder = window.confirm(
-      "注文を確定しますか？\n\n" +
-        "合計金額: ¥" +
-        (getTotalPrice() ? getTotalPrice().toLocaleString() : "0")
-    );
+    // 手数料を含めた総合計を表示する
+    const fee = getSelectedPaymentFee();
+    const grandTotal = getGrandTotal();
+    let confirmMessage = "注文を確定しますか？\n\n";
+    confirmMessage = confirmMessage + "商品小計: ¥" + (getTotalPrice() ? getTotalPrice().toLocaleString() : "0") + "\n";
+    // 手数料がある場合のみ手数料の行を表示する
+    if (fee > 0) {
+      confirmMessage = confirmMessage + "決済手数料: ¥" + fee.toLocaleString() + "\n";
+    }
+    confirmMessage = confirmMessage + "合計金額: ¥" + (grandTotal ? grandTotal.toLocaleString() : "0");
+    const confirmOrder = window.confirm(confirmMessage);
 
     if (confirmOrder) {
       // 注文確定処理（デモなので実際の決済は行わない）
@@ -265,6 +311,20 @@ const Payment: React.FC = () => {
                   <p style={{ margin: 0, color: "#666", fontSize: "14px" }}>
                     {method.description || ""}
                   </p>
+
+                  {/* 手数料の表示 */}
+                  <p
+                    style={{
+                      margin: "4px 0 0 0",
+                      fontSize: "13px",
+                      fontWeight: "bold",
+                      color: method.fee && method.fee > 0 ? "#e74c3c" : "#2ecc71",
+                    }}
+                  >
+                    {method.fee !== undefined && method.fee !== null && method.fee > 0
+                      ? "手数料: ¥" + method.fee.toLocaleString()
+                      : "手数料: 無料"}
+                  </p>
                 </div>
 
                 {/* 選択マーク */}
@@ -347,23 +407,62 @@ const Payment: React.FC = () => {
           <p>カートに商品がありません。</p>
         )}
 
-        {/* 合計金額 */}
+        {/* 商品小計 */}
         <div
           style={{
             display: "flex",
             justifyContent: "space-between",
             marginTop: "15px",
             paddingTop: "10px",
+            borderTop: "1px solid #ccc",
+          }}
+        >
+          <span>商品小計</span>
+          <span>
+            ¥
+            {getTotalPrice() !== undefined && getTotalPrice() !== null
+              ? getTotalPrice().toLocaleString()
+              : "0"}
+          </span>
+        </div>
+
+        {/* 決済手数料 */}
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "space-between",
+            padding: "5px 0",
+            color: getSelectedPaymentFee() > 0 ? "#e74c3c" : "#666",
+          }}
+        >
+          <span>決済手数料</span>
+          <span>
+            {/* 決済方法が未選択の場合は「-」を表示する（フォールバック） */}
+            {!selectedPayment || selectedPayment === ""
+              ? "-"
+              : getSelectedPaymentFee() > 0
+                ? "¥" + getSelectedPaymentFee().toLocaleString()
+                : "¥0（無料）"}
+          </span>
+        </div>
+
+        {/* 総合計金額 */}
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "space-between",
+            marginTop: "5px",
+            paddingTop: "10px",
             borderTop: "2px solid #333",
             fontWeight: "bold",
             fontSize: "18px",
           }}
         >
-          <span>合計</span>
+          <span>合計（税込）</span>
           <span>
             ¥
-            {getTotalPrice() !== undefined && getTotalPrice() !== null
-              ? getTotalPrice().toLocaleString()
+            {getGrandTotal() !== undefined && getGrandTotal() !== null
+              ? getGrandTotal().toLocaleString()
               : "0"}
           </span>
         </div>

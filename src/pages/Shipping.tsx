@@ -32,8 +32,13 @@ const Shipping: React.FC = () => {
   // ページ遷移用のフック
   const navigate = useNavigate();
 
-  // カートの情報を取得する（カートが空なら戻す用）
-  const { cartItems } = useCart();
+  // カートの情報を取得する（カートが空なら戻す用、合計金額も送料無料判定に使う）
+  const { cartItems, getTotalPrice } = useCart();
+
+  // 購入金額が1万円以上かどうかを判定する
+  // 1万円以上の場合、ネコポスと宅急便の送料が無料になる
+  const totalPrice = getTotalPrice() || 0;
+  const isFreeShippingEligible = totalPrice >= 10000;
 
   // フォームの入力値を管理するstate
   // 検証用にデフォルト値を入れておく
@@ -466,6 +471,23 @@ const Shipping: React.FC = () => {
             🚛 配送方法 <span style={{ color: "red", fontSize: "14px" }}>*</span>
           </h2>
 
+          {/* 1万円以上の場合、送料無料の案内を表示する */}
+          {isFreeShippingEligible && (
+            <div
+              style={{
+                padding: "10px 15px",
+                marginBottom: "12px",
+                backgroundColor: "#fff3cd",
+                borderRadius: "6px",
+                border: "1px solid #ffc107",
+                fontSize: "14px",
+                color: "#856404",
+              }}
+            >
+              🎉 ご購入金額が¥{totalPrice.toLocaleString()}のため、ネコポス・宅急便の送料が無料になります！
+            </div>
+          )}
+
           {/* 配送方法の選択肢を表示する */}
           {shippingMethods && shippingMethods.length > 0 ? (
             // 配送方法の選択肢がある場合
@@ -477,6 +499,12 @@ const Shipping: React.FC = () => {
 
               // この配送方法が選択されているかどうか
               const isSelected = selectedShippingMethod === method.id;
+
+              // 送料無料の対象かどうか判定する
+              // 購入金額が1万円以上で、ネコポスまたは宅急便の場合は送料無料
+              const isFreeShipping =
+                isFreeShippingEligible &&
+                (method.id === "nekopos" || method.id === "takkyubin");
 
               return (
                 <div
@@ -533,6 +561,22 @@ const Shipping: React.FC = () => {
                     {/* 配送方法名 */}
                     <div style={{ fontWeight: "bold", fontSize: "16px" }}>
                       {method.name || "不明な配送方法"}
+                      {/* 送料無料の場合はバッジを表示する */}
+                      {isFreeShipping && (
+                        <span
+                          style={{
+                            marginLeft: "8px",
+                            padding: "2px 8px",
+                            backgroundColor: "#e74c3c",
+                            color: "white",
+                            borderRadius: "4px",
+                            fontSize: "11px",
+                            verticalAlign: "middle",
+                          }}
+                        >
+                          送料無料
+                        </span>
+                      )}
                     </div>
 
                     {/* 説明文 */}
@@ -547,19 +591,47 @@ const Shipping: React.FC = () => {
                   </div>
 
                   {/* 送料 */}
-                  <div
-                    style={{
-                      fontWeight: "bold",
-                      fontSize: "16px",
-                      color: "#e74c3c",
-                      whiteSpace: "nowrap",
-                      flexShrink: 0,
-                    }}
-                  >
-                    ¥{method.price !== undefined && method.price !== null
-                      ? method.price.toLocaleString()
-                      : "---"}
-                  </div>
+                  {isFreeShipping ? (
+                    // 送料無料の場合は元の価格に取り消し線を付けて「無料」と表示する
+                    <div
+                      style={{
+                        fontWeight: "bold",
+                        whiteSpace: "nowrap",
+                        flexShrink: 0,
+                        textAlign: "right",
+                      }}
+                    >
+                      <div
+                        style={{
+                          fontSize: "12px",
+                          color: "#999",
+                          textDecoration: "line-through",
+                        }}
+                      >
+                        ¥{method.price !== undefined && method.price !== null
+                          ? method.price.toLocaleString()
+                          : "---"}
+                      </div>
+                      <div style={{ fontSize: "16px", color: "#2ecc71" }}>
+                        無料
+                      </div>
+                    </div>
+                  ) : (
+                    // 通常の送料表示
+                    <div
+                      style={{
+                        fontWeight: "bold",
+                        fontSize: "16px",
+                        color: "#e74c3c",
+                        whiteSpace: "nowrap",
+                        flexShrink: 0,
+                      }}
+                    >
+                      ¥{method.price !== undefined && method.price !== null
+                        ? method.price.toLocaleString()
+                        : "---"}
+                    </div>
+                  )}
                 </div>
               );
             })
