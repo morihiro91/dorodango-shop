@@ -268,40 +268,16 @@ const Shipping: React.FC = () => {
     "熊本県", "大分県", "宮崎県", "鹿児島県", "沖縄県",
   ];
 
-  // 入力フィールドの共通スタイル
-  const inputStyle: React.CSSProperties = {
-    width: "100%",
-    padding: "10px",
-    border: "1px solid #ccc",
-    borderRadius: "4px",
-    fontSize: "16px",
-    boxSizing: "border-box",
-  };
-
-  // エラーがあるフィールドのスタイル
-  const inputErrorStyle: React.CSSProperties = {
-    ...inputStyle,
-    border: "2px solid #e74c3c",
-  };
-
-  // エラーメッセージのスタイル
-  const errorStyle: React.CSSProperties = {
-    color: "#e74c3c",
-    fontSize: "13px",
-    marginTop: "4px",
-  };
-
   return (
     <div style={{ padding: "20px", maxWidth: "700px", margin: "0 auto" }}>
-      {/* ページのヘッダー部分 */}
+      {/* ページのヘッダー部分 - 余白とフォントウェイトだけのクリーンなスタイル */}
       <div
         style={{
           marginBottom: "30px",
-          borderBottom: "2px solid #333",
-          paddingBottom: "15px",
         }}
       >
-        <h1>📦 お届け先情報</h1>
+        {/* h1からemojiを削除してクリーンな見た目にする */}
+        <h1 style={{ fontWeight: 700 }}>お届け先情報</h1>
       </div>
 
       {/* フォーム */}
@@ -310,72 +286,78 @@ const Shipping: React.FC = () => {
         <div style={{ display: "flex", gap: "15px", marginBottom: "20px" }}>
           {/* 姓 */}
           <div style={{ flex: 1 }}>
-            <label style={{ display: "block", marginBottom: "5px", fontWeight: "bold" }}>
-              姓 <span style={{ color: "red" }}>*</span>
+            {/* ラベル - CSS変数でテキスト色とフォントウェイトを指定する */}
+            <label style={{ display: "block", marginBottom: "5px", fontWeight: 600, color: "var(--color-text)" }}>
+              姓 <span style={{ color: "var(--color-error)" }}>*</span>
             </label>
+            {/* 入力フィールド - classNameでスタイルを適用する */}
             <input
               type="text"
               name="lastName"
               value={shippingInfo.lastName || ""} // undefinedの場合は空文字（フォールバック）
               onChange={handleChange}
               placeholder="山田"
-              style={errors.lastName ? inputErrorStyle : inputStyle}
+              className={errors.lastName ? "input-field input-field-error" : "input-field"}
+              style={{ boxSizing: "border-box" }}
             />
-            {/* エラーメッセージ */}
-            {errors.lastName && <p style={errorStyle}>{errors.lastName}</p>}
+            {/* エラーメッセージ - CSS変数でエラー色を指定する */}
+            {errors.lastName && <p style={{ color: "var(--color-error)", fontSize: "13px", marginTop: "4px" }}>{errors.lastName}</p>}
           </div>
 
           {/* 名 */}
           <div style={{ flex: 1 }}>
-            <label style={{ display: "block", marginBottom: "5px", fontWeight: "bold" }}>
-              名 <span style={{ color: "red" }}>*</span>
+            {/* ラベル - CSS変数でテキスト色とフォントウェイトを指定する */}
+            <label style={{ display: "block", marginBottom: "5px", fontWeight: 600, color: "var(--color-text)" }}>
+              名 <span style={{ color: "var(--color-error)" }}>*</span>
             </label>
+            {/* 入力フィールド - classNameでスタイルを適用する */}
             <input
               type="text"
               name="firstName"
               value={shippingInfo.firstName || ""} // undefinedの場合は空文字（フォールバック）
               onChange={handleChange}
               placeholder="太郎"
-              style={errors.firstName ? inputErrorStyle : inputStyle}
+              className={errors.firstName ? "input-field input-field-error" : "input-field"}
+              style={{ boxSizing: "border-box" }}
             />
-            {/* エラーメッセージ */}
-            {errors.firstName && <p style={errorStyle}>{errors.firstName}</p>}
+            {/* エラーメッセージ - CSS変数でエラー色を指定する */}
+            {errors.firstName && <p style={{ color: "var(--color-error)", fontSize: "13px", marginTop: "4px" }}>{errors.firstName}</p>}
           </div>
         </div>
 
         {/* 郵便番号 */}
         <div style={{ marginBottom: "20px" }}>
-          <label style={{ display: "block", marginBottom: "5px", fontWeight: "bold" }}>
-            郵便番号 <span style={{ color: "red" }}>*</span>
+          {/* ラベル - CSS変数でテキスト色とフォントウェイトを指定する */}
+          <label style={{ display: "block", marginBottom: "5px", fontWeight: 600, color: "var(--color-text)" }}>
+            郵便番号 <span style={{ color: "var(--color-error)" }}>*</span>
           </label>
+          {/* 入力フィールド - classNameでスタイルを適用する、maxWidthはインラインで上書きする */}
           <input
             type="text"
             name="postalCode"
             value={shippingInfo.postalCode || ""} // undefinedの場合は空文字（フォールバック）
             onChange={handleChange}
             placeholder="123-4567"
-            style={{
-              ...(errors.postalCode ? inputErrorStyle : inputStyle),
-              maxWidth: "200px",
-            }}
+            className={errors.postalCode ? "input-field input-field-error" : "input-field"}
+            style={{ boxSizing: "border-box", maxWidth: "200px" }}
           />
-          {/* エラーメッセージ */}
-          {errors.postalCode && <p style={errorStyle}>{errors.postalCode}</p>}
+          {/* エラーメッセージ - CSS変数でエラー色を指定する */}
+          {errors.postalCode && <p style={{ color: "var(--color-error)", fontSize: "13px", marginTop: "4px" }}>{errors.postalCode}</p>}
         </div>
 
         {/* 都道府県 */}
         <div style={{ marginBottom: "20px" }}>
-          <label style={{ display: "block", marginBottom: "5px", fontWeight: "bold" }}>
-            都道府県 <span style={{ color: "red" }}>*</span>
+          {/* ラベル - CSS変数でテキスト色とフォントウェイトを指定する */}
+          <label style={{ display: "block", marginBottom: "5px", fontWeight: 600, color: "var(--color-text)" }}>
+            都道府県 <span style={{ color: "var(--color-error)" }}>*</span>
           </label>
+          {/* セレクトボックス - classNameでinput-fieldスタイルを適用する */}
           <select
             name="prefecture"
             value={shippingInfo.prefecture || ""} // undefinedの場合は空文字（フォールバック）
             onChange={handleChange}
-            style={{
-              ...(errors.prefecture ? inputErrorStyle : inputStyle),
-              maxWidth: "250px",
-            }}
+            className={errors.prefecture ? "input-field input-field-error" : "input-field"}
+            style={{ boxSizing: "border-box", maxWidth: "250px" }}
           >
             <option value="">選択してください</option>
             {/* 都道府県の選択肢をループで表示する */}
@@ -390,101 +372,112 @@ const Shipping: React.FC = () => {
               <option value="">選択肢がありません</option>
             )}
           </select>
-          {/* エラーメッセージ */}
-          {errors.prefecture && <p style={errorStyle}>{errors.prefecture}</p>}
+          {/* エラーメッセージ - CSS変数でエラー色を指定する */}
+          {errors.prefecture && <p style={{ color: "var(--color-error)", fontSize: "13px", marginTop: "4px" }}>{errors.prefecture}</p>}
         </div>
 
         {/* 市区町村 */}
         <div style={{ marginBottom: "20px" }}>
-          <label style={{ display: "block", marginBottom: "5px", fontWeight: "bold" }}>
-            市区町村 <span style={{ color: "red" }}>*</span>
+          {/* ラベル - CSS変数でテキスト色とフォントウェイトを指定する */}
+          <label style={{ display: "block", marginBottom: "5px", fontWeight: 600, color: "var(--color-text)" }}>
+            市区町村 <span style={{ color: "var(--color-error)" }}>*</span>
           </label>
+          {/* 入力フィールド - classNameでスタイルを適用する */}
           <input
             type="text"
             name="city"
             value={shippingInfo.city || ""} // undefinedの場合は空文字（フォールバック）
             onChange={handleChange}
             placeholder="渋谷区"
-            style={errors.city ? inputErrorStyle : inputStyle}
+            className={errors.city ? "input-field input-field-error" : "input-field"}
+            style={{ boxSizing: "border-box" }}
           />
-          {/* エラーメッセージ */}
-          {errors.city && <p style={errorStyle}>{errors.city}</p>}
+          {/* エラーメッセージ - CSS変数でエラー色を指定する */}
+          {errors.city && <p style={{ color: "var(--color-error)", fontSize: "13px", marginTop: "4px" }}>{errors.city}</p>}
         </div>
 
         {/* 番地・建物名 */}
         <div style={{ marginBottom: "20px" }}>
-          <label style={{ display: "block", marginBottom: "5px", fontWeight: "bold" }}>
-            番地・建物名 <span style={{ color: "red" }}>*</span>
+          {/* ラベル - CSS変数でテキスト色とフォントウェイトを指定する */}
+          <label style={{ display: "block", marginBottom: "5px", fontWeight: 600, color: "var(--color-text)" }}>
+            番地・建物名 <span style={{ color: "var(--color-error)" }}>*</span>
           </label>
+          {/* 入力フィールド - classNameでスタイルを適用する */}
           <input
             type="text"
             name="address"
             value={shippingInfo.address || ""} // undefinedの場合は空文字（フォールバック）
             onChange={handleChange}
             placeholder="1-2-3 ○○ビル 101号室"
-            style={errors.address ? inputErrorStyle : inputStyle}
+            className={errors.address ? "input-field input-field-error" : "input-field"}
+            style={{ boxSizing: "border-box" }}
           />
-          {/* エラーメッセージ */}
-          {errors.address && <p style={errorStyle}>{errors.address}</p>}
+          {/* エラーメッセージ - CSS変数でエラー色を指定する */}
+          {errors.address && <p style={{ color: "var(--color-error)", fontSize: "13px", marginTop: "4px" }}>{errors.address}</p>}
         </div>
 
         {/* 電話番号 */}
         <div style={{ marginBottom: "20px" }}>
-          <label style={{ display: "block", marginBottom: "5px", fontWeight: "bold" }}>
-            電話番号 <span style={{ color: "red" }}>*</span>
+          {/* ラベル - CSS変数でテキスト色とフォントウェイトを指定する */}
+          <label style={{ display: "block", marginBottom: "5px", fontWeight: 600, color: "var(--color-text)" }}>
+            電話番号 <span style={{ color: "var(--color-error)" }}>*</span>
           </label>
+          {/* 入力フィールド - classNameでスタイルを適用する、maxWidthはインラインで上書きする */}
           <input
             type="tel"
             name="phone"
             value={shippingInfo.phone || ""} // undefinedの場合は空文字（フォールバック）
             onChange={handleChange}
             placeholder="090-1234-5678"
-            style={{
-              ...(errors.phone ? inputErrorStyle : inputStyle),
-              maxWidth: "300px",
-            }}
+            className={errors.phone ? "input-field input-field-error" : "input-field"}
+            style={{ boxSizing: "border-box", maxWidth: "300px" }}
           />
-          {/* エラーメッセージ */}
-          {errors.phone && <p style={errorStyle}>{errors.phone}</p>}
+          {/* エラーメッセージ - CSS変数でエラー色を指定する */}
+          {errors.phone && <p style={{ color: "var(--color-error)", fontSize: "13px", marginTop: "4px" }}>{errors.phone}</p>}
         </div>
 
         {/* メールアドレス */}
         <div style={{ marginBottom: "30px" }}>
-          <label style={{ display: "block", marginBottom: "5px", fontWeight: "bold" }}>
-            メールアドレス <span style={{ color: "red" }}>*</span>
+          {/* ラベル - CSS変数でテキスト色とフォントウェイトを指定する */}
+          <label style={{ display: "block", marginBottom: "5px", fontWeight: 600, color: "var(--color-text)" }}>
+            メールアドレス <span style={{ color: "var(--color-error)" }}>*</span>
           </label>
+          {/* 入力フィールド - classNameでスタイルを適用する */}
           <input
             type="email"
             name="email"
             value={shippingInfo.email || ""} // undefinedの場合は空文字（フォールバック）
             onChange={handleChange}
             placeholder="example@mail.com"
-            style={errors.email ? inputErrorStyle : inputStyle}
+            className={errors.email ? "input-field input-field-error" : "input-field"}
+            style={{ boxSizing: "border-box" }}
           />
-          {/* エラーメッセージ */}
-          {errors.email && <p style={errorStyle}>{errors.email}</p>}
+          {/* エラーメッセージ - CSS変数でエラー色を指定する */}
+          {errors.email && <p style={{ color: "var(--color-error)", fontSize: "13px", marginTop: "4px" }}>{errors.email}</p>}
         </div>
 
         {/* 配送方法の選択 */}
         <div style={{ marginBottom: "30px" }}>
-          <h2 style={{ borderBottom: "1px solid #ddd", paddingBottom: "10px" }}>
-            🚛 配送方法 <span style={{ color: "red", fontSize: "14px" }}>*</span>
+          {/* セクション見出し - emojiを削除、CSS変数でスタイルを指定する */}
+          <h2 style={{ borderBottom: "1px solid var(--color-border)", paddingBottom: "10px", fontWeight: 700, color: "var(--color-text)" }}>
+            配送方法 <span style={{ color: "var(--color-error)", fontSize: "14px" }}>*</span>
           </h2>
 
           {/* 1万円以上の場合、送料無料の案内を表示する */}
+          {/* 送料無料バナー - CSS変数でsuccessカラーを使う */}
           {isFreeShippingEligible && (
             <div
               style={{
                 padding: "10px 15px",
                 marginBottom: "12px",
-                backgroundColor: "#fff3cd",
+                backgroundColor: "var(--color-success-bg)",
                 borderRadius: "6px",
-                border: "1px solid #ffc107",
+                border: "1px solid var(--color-success)",
                 fontSize: "14px",
-                color: "#856404",
+                color: "var(--color-success)",
               }}
             >
-              🎉 ご購入金額が¥{totalPrice.toLocaleString()}のため、ネコポス・宅急便の送料が無料になります！
+              ご購入金額が¥{totalPrice.toLocaleString()}のため、ネコポス・宅急便の送料が無料になります！
             </div>
           )}
 
@@ -513,25 +506,28 @@ const Shipping: React.FC = () => {
                   style={{
                     padding: "15px",
                     marginBottom: "8px",
+                    // 選択状態ではprimaryカラー、未選択ではborderカラーを使う
                     border: isSelected
-                      ? "3px solid #2ecc71"
-                      : "1px solid #ddd",
-                    borderRadius: "8px",
-                    backgroundColor: isSelected ? "#f0fff0" : "#fff",
+                      ? "3px solid var(--color-primary)"
+                      : "1px solid var(--color-border)",
+                    // CSS変数のradius-mdで角丸を指定する
+                    borderRadius: "var(--radius-md)",
+                    // 選択状態ではprimary-bgカラーを使う
+                    backgroundColor: isSelected ? "var(--color-primary-bg)" : "#fff",
                     cursor: "pointer",
                     display: "flex",
                     alignItems: "center",
                     gap: "12px",
                   }}
                 >
-                  {/* 選択マーク（ラジオボタン風） */}
+                  {/* 選択マーク（ラジオボタン風） - CSS変数でprimaryカラーを使う */}
                   <div
                     style={{
                       width: "22px",
                       height: "22px",
                       borderRadius: "50%",
                       border: isSelected
-                        ? "2px solid #2ecc71"
+                        ? "2px solid var(--color-primary)"
                         : "2px solid #ccc",
                       display: "flex",
                       alignItems: "center",
@@ -539,13 +535,14 @@ const Shipping: React.FC = () => {
                       flexShrink: 0,
                     }}
                   >
+                    {/* ラジオボタンの内側の丸 - primaryカラーを使う */}
                     {isSelected && (
                       <div
                         style={{
                           width: "12px",
                           height: "12px",
                           borderRadius: "50%",
-                          backgroundColor: "#2ecc71",
+                          backgroundColor: "var(--color-primary)",
                         }}
                       />
                     )}
@@ -612,17 +609,18 @@ const Shipping: React.FC = () => {
                           ? method.price.toLocaleString()
                           : "---"}
                       </div>
-                      <div style={{ fontSize: "16px", color: "#2ecc71" }}>
+                      {/* 「無料」テキスト - CSS変数でsuccessカラーを使う */}
+                      <div style={{ fontSize: "16px", color: "var(--color-success)" }}>
                         無料
                       </div>
                     </div>
                   ) : (
-                    // 通常の送料表示
+                    // 通常の送料表示 - CSS変数でprimaryカラーを使う
                     <div
                       style={{
                         fontWeight: "bold",
                         fontSize: "16px",
-                        color: "#e74c3c",
+                        color: "var(--color-primary)",
                         whiteSpace: "nowrap",
                         flexShrink: 0,
                       }}
@@ -640,9 +638,9 @@ const Shipping: React.FC = () => {
             <p>利用可能な配送方法がありません。</p>
           )}
 
-          {/* 配送方法のエラーメッセージ */}
+          {/* 配送方法のエラーメッセージ - CSS変数でエラー色を指定する */}
           {errors.shippingMethod && (
-            <p style={errorStyle}>{errors.shippingMethod}</p>
+            <p style={{ color: "var(--color-error)", fontSize: "13px", marginTop: "4px" }}>{errors.shippingMethod}</p>
           )}
         </div>
 
@@ -654,35 +652,19 @@ const Shipping: React.FC = () => {
             marginTop: "20px",
           }}
         >
-          {/* カートに戻るボタン */}
+          {/* カートに戻るボタン - btn-secondaryクラスを使う */}
           <button
             type="button"
             onClick={handleBackToCart}
-            style={{
-              padding: "12px 30px",
-              backgroundColor: "#95a5a6",
-              color: "white",
-              border: "none",
-              borderRadius: "5px",
-              cursor: "pointer",
-              fontSize: "16px",
-            }}
+            className="btn-secondary"
           >
             ← カートに戻る
           </button>
 
-          {/* 次へ進むボタン */}
+          {/* 次へ進むボタン - btn-accentクラスを使う */}
           <button
             type="submit"
-            style={{
-              padding: "12px 30px",
-              backgroundColor: "#ff6600",
-              color: "white",
-              border: "none",
-              borderRadius: "5px",
-              cursor: "pointer",
-              fontSize: "16px",
-            }}
+            className="btn-accent"
           >
             決済方法の選択へ →
           </button>

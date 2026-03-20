@@ -731,25 +731,27 @@ const Payment: React.FC = () => {
   if (isOrderCompleted) {
     return (
       <div style={{ padding: "20px", maxWidth: "700px", margin: "0 auto" }}>
+        {/* 完了画面の枠（サクセスカラーのテーマを使う） */}
         <div
           style={{
             textAlign: "center",
             padding: "60px 20px",
-            backgroundColor: "#f0fff0",
-            borderRadius: "8px",
-            border: "2px solid #2ecc71",
+            // サクセスカラーの背景とボーダーを使う
+            backgroundColor: "var(--color-success-bg)",
+            borderRadius: "var(--radius-lg)",
+            border: "1px solid var(--color-success)",
           }}
         >
           {/* 完了アイコン */}
           <div style={{ fontSize: "60px", marginBottom: "20px" }}>✅</div>
 
-          {/* 完了メッセージ */}
-          <h1 style={{ color: "#2ecc71", marginBottom: "15px" }}>
+          {/* 完了メッセージ（サクセスカラーで表示する） */}
+          <h1 style={{ color: "var(--color-success)", marginBottom: "15px" }}>
             ご注文ありがとうございます！
           </h1>
 
           {/* 説明文 */}
-          <p style={{ fontSize: "16px", color: "#666", marginBottom: "30px" }}>
+          <p style={{ fontSize: "16px", color: "var(--color-text-secondary)", marginBottom: "30px" }}>
             ご注文を受け付けました。
             <br />
             確認メールをお送りしますのでご確認ください。
@@ -757,18 +759,10 @@ const Payment: React.FC = () => {
             （デモのため実際にはメールは送信されません）
           </p>
 
-          {/* トップに戻るボタン */}
+          {/* トップに戻るボタン（btn-primaryクラスを使う） */}
           <button
             onClick={handleBackToTop}
-            style={{
-              padding: "12px 40px",
-              backgroundColor: "#3498db",
-              color: "white",
-              border: "none",
-              borderRadius: "5px",
-              cursor: "pointer",
-              fontSize: "16px",
-            }}
+            className="btn-primary"
           >
             トップページに戻る
           </button>
@@ -780,14 +774,9 @@ const Payment: React.FC = () => {
   return (
     <div style={{ padding: "20px", maxWidth: "700px", margin: "0 auto" }}>
       {/* ページのヘッダー部分 */}
-      <div
-        style={{
-          marginBottom: "30px",
-          borderBottom: "2px solid #333",
-          paddingBottom: "15px",
-        }}
-      >
-        <h1>💰 決済方法の選択</h1>
+      {/* borderBottomを削除して、page-headerクラスのクリーンなスタイルを使う */}
+      <div className="page-header">
+        <h1>決済方法の選択</h1>
       </div>
 
       {/* ====================================
@@ -995,7 +984,7 @@ const Payment: React.FC = () => {
                       border: isStopped
                         ? "3px solid #ffd700"
                         : "3px solid #555",
-                      borderRadius: "8px",
+                      borderRadius: "var(--radius-md)",
                       display: "flex",
                       alignItems: "center",
                       justifyContent: "center",
@@ -1118,16 +1107,20 @@ const Payment: React.FC = () => {
                 style={{
                   padding: "20px",
                   marginBottom: "10px",
+                  // 選択状態ではプライマリーカラーのボーダーと背景を使う
                   border: isSelected
-                    ? "3px solid #ff6600"
-                    : "1px solid #ddd",
-                  borderRadius: "8px",
-                  backgroundColor: isSelected ? "#fff8f0" : "#fff",
+                    ? "2px solid var(--color-primary)"
+                    : "1px solid var(--color-border)",
+                  borderRadius: "var(--radius-md)",
+                  // 選択状態ではプライマリーカラーの薄い背景色を使う
+                  backgroundColor: isSelected ? "var(--color-primary-bg)" : "var(--color-bg-card)",
                   cursor: "pointer",
                   display: "flex",
                   alignItems: "center",
                   gap: "15px",
-                  transition: "all 0.2s",
+                  transition: "all var(--transition-normal)",
+                  // ホバー時にシャドウを付ける
+                  boxShadow: "var(--shadow-sm)",
                 }}
               >
                 {/* アイコン */}
@@ -1143,17 +1136,18 @@ const Payment: React.FC = () => {
                   </h3>
 
                   {/* 説明文 */}
-                  <p style={{ margin: 0, color: "#666", fontSize: "14px" }}>
+                  <p style={{ margin: 0, color: "var(--color-text-secondary)", fontSize: "14px" }}>
                     {method.description || ""}
                   </p>
 
                   {/* 手数料の表示 */}
+                  {/* 無料の場合はサクセスカラー、有料の場合はミュートカラーを使う */}
                   <p
                     style={{
                       margin: "4px 0 0 0",
                       fontSize: "13px",
                       fontWeight: "bold",
-                      color: method.fee && method.fee > 0 ? "#e74c3c" : "#2ecc71",
+                      color: method.fee && method.fee > 0 ? "var(--color-text-muted)" : "var(--color-success)",
                     }}
                   >
                     {method.fee !== undefined && method.fee !== null && method.fee > 0
@@ -1162,18 +1156,20 @@ const Payment: React.FC = () => {
                   </p>
                 </div>
 
-                {/* 選択マーク */}
+                {/* 選択マーク（ラジオボタン風のドット） */}
+                {/* 選択時はプライマリーカラーを使う */}
                 <div
                   style={{
                     width: "24px",
                     height: "24px",
                     borderRadius: "50%",
                     border: isSelected
-                      ? "2px solid #ff6600"
-                      : "2px solid #ccc",
+                      ? "2px solid var(--color-primary)"
+                      : "2px solid var(--color-border)",
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
+                    transition: "all var(--transition-fast)",
                   }}
                 >
                   {isSelected && (
@@ -1182,7 +1178,7 @@ const Payment: React.FC = () => {
                         width: "14px",
                         height: "14px",
                         borderRadius: "50%",
-                        backgroundColor: "#ff6600",
+                        backgroundColor: "var(--color-primary)",
                       }}
                     />
                   )}
@@ -1197,12 +1193,13 @@ const Payment: React.FC = () => {
       </div>
 
       {/* クーポンコード入力セクション */}
+      {/* カードスタイルに合わせた背景とボーダーを使う */}
       <div
         style={{
           padding: "20px",
-          backgroundColor: "#fff",
-          borderRadius: "8px",
-          border: "1px solid #ddd",
+          backgroundColor: "var(--color-bg-card)",
+          borderRadius: "var(--radius-lg)",
+          border: "1px solid var(--color-border)",
           marginBottom: "20px",
         }}
       >
@@ -1226,18 +1223,20 @@ const Payment: React.FC = () => {
                     justifyContent: "space-between",
                     padding: "10px 15px",
                     marginBottom: "8px",
-                    backgroundColor: "#f0fff0",
-                    borderRadius: "6px",
-                    border: "1px solid #2ecc71",
+                    // サクセスカラーの背景とボーダーを使う
+                    backgroundColor: "var(--color-success-bg)",
+                    // 丸みのあるピル型にする
+                    borderRadius: "var(--radius-full)",
+                    border: "1px solid var(--color-success)",
                   }}
                 >
                   <div>
-                    {/* クーポン名 */}
-                    <div style={{ fontWeight: "bold", color: "#2ecc71", fontSize: "14px" }}>
+                    {/* クーポン名（サクセスカラーで表示する） */}
+                    <div style={{ fontWeight: "bold", color: "var(--color-success)", fontSize: "14px" }}>
                       ✅ {coupon.label || "不明なクーポン"}
                     </div>
                     {/* クーポンコード */}
-                    <div style={{ fontSize: "12px", color: "#888", marginTop: "2px" }}>
+                    <div style={{ fontSize: "12px", color: "var(--color-text-muted)", marginTop: "2px" }}>
                       コード: {coupon.code}
                     </div>
                   </div>
@@ -1245,14 +1244,9 @@ const Payment: React.FC = () => {
                   {/* クーポン解除ボタン（インデックスで1枚ずつ解除する） */}
                   <button
                     onClick={() => handleRemoveCoupon(couponIndex)}
+                    className="btn-danger"
                     style={{
-                      padding: "5px 12px",
-                      backgroundColor: "#e74c3c",
-                      color: "white",
-                      border: "none",
-                      borderRadius: "4px",
-                      cursor: "pointer",
-                      fontSize: "12px",
+                      borderRadius: "var(--radius-full)",
                     }}
                   >
                     解除
@@ -1261,8 +1255,8 @@ const Payment: React.FC = () => {
               );
             })}
 
-            {/* 合計割引額の表示 */}
-            <div style={{ fontSize: "14px", color: "#e74c3c", fontWeight: "bold", marginTop: "4px" }}>
+            {/* 合計割引額の表示（エラーカラーで目立たせる） */}
+            <div style={{ fontSize: "14px", color: "var(--color-error)", fontWeight: "bold", marginTop: "4px" }}>
               合計割引: -¥{getCouponDiscount().toLocaleString()}
             </div>
           </div>
@@ -1271,7 +1265,7 @@ const Payment: React.FC = () => {
         {/* クーポンコード入力フォーム（常に表示して追加入力できるようにする） */}
         <div>
           <div style={{ display: "flex", gap: "10px", alignItems: "center" }}>
-            {/* 入力フィールド */}
+            {/* 入力フィールド（input-fieldクラスを使う） */}
             <input
               type="text"
               value={couponCode || ""} // undefinedの場合は空文字にする（フォールバック）
@@ -1289,44 +1283,45 @@ const Payment: React.FC = () => {
                   ? "別のクーポンコードを追加"
                   : "クーポンコードを入力"
               }
+              // input-fieldクラスを使い、エラー時はエラースタイルも付ける
+              className={"input-field" + (couponError ? " input-field-error" : "")}
               style={{
                 flex: 1,
-                padding: "10px 12px",
-                border: couponError ? "2px solid #e74c3c" : "1px solid #ccc",
-                borderRadius: "4px",
-                fontSize: "16px",
-                boxSizing: "border-box",
               }}
             />
 
-            {/* 適用ボタン */}
+            {/* 適用ボタン（グラデーションのスタイルを使う） */}
             <button
               onClick={handleApplyCoupon}
               style={{
                 padding: "10px 20px",
-                backgroundColor: "#3498db",
+                // グラデーションで目立たせる
+                background: "linear-gradient(135deg, var(--color-primary), var(--color-primary-dark))",
                 color: "white",
                 border: "none",
-                borderRadius: "4px",
+                borderRadius: "var(--radius-md)",
                 cursor: "pointer",
                 fontSize: "14px",
+                fontWeight: "600",
                 whiteSpace: "nowrap",
+                transition: "all var(--transition-normal)",
+                boxShadow: "0 2px 8px rgba(99, 102, 241, 0.3)",
               }}
             >
               適用する
             </button>
           </div>
 
-          {/* エラーメッセージ */}
+          {/* エラーメッセージ（エラーカラーを使う） */}
           {couponError && couponError !== "" && (
-            <p style={{ color: "#e74c3c", fontSize: "13px", marginTop: "8px", marginBottom: "0" }}>
+            <p style={{ color: "var(--color-error)", fontSize: "13px", marginTop: "8px", marginBottom: "0" }}>
               {couponError}
             </p>
           )}
 
-          {/* 成功メッセージ */}
+          {/* 成功メッセージ（サクセスカラーを使う） */}
           {couponSuccess && couponSuccess !== "" && (
-            <p style={{ color: "#2ecc71", fontSize: "13px", marginTop: "8px", marginBottom: "0" }}>
+            <p style={{ color: "var(--color-success)", fontSize: "13px", marginTop: "8px", marginBottom: "0" }}>
               {couponSuccess}
             </p>
           )}
@@ -1334,11 +1329,12 @@ const Payment: React.FC = () => {
       </div>
 
       {/* 注文内容のサマリー */}
+      {/* 背景色とボーダー角丸をCSS変数で統一する */}
       <div
         style={{
           padding: "20px",
-          backgroundColor: "#f9f9f9",
-          borderRadius: "8px",
+          backgroundColor: "var(--color-bg-elevated)",
+          borderRadius: "var(--radius-lg)",
           marginBottom: "20px",
         }}
       >
@@ -1359,7 +1355,7 @@ const Payment: React.FC = () => {
                   display: "flex",
                   justifyContent: "space-between",
                   padding: "5px 0",
-                  borderBottom: "1px solid #eee",
+                  borderBottom: "1px solid var(--color-border-light)",
                 }}
               >
                 <span>
@@ -1386,7 +1382,7 @@ const Payment: React.FC = () => {
             justifyContent: "space-between",
             marginTop: "15px",
             paddingTop: "10px",
-            borderTop: "1px solid #ccc",
+            borderTop: "1px solid var(--color-border)",
           }}
         >
           <span>商品小計</span>
@@ -1404,17 +1400,18 @@ const Payment: React.FC = () => {
             display: "flex",
             justifyContent: "space-between",
             padding: "5px 0",
-            color: getSelectedPaymentFee() > 0 ? "#e74c3c" : "#666",
+            color: getSelectedPaymentFee() > 0 ? "var(--color-error)" : "var(--color-text-secondary)",
           }}
         >
           <span>決済手数料</span>
           <span>
             {/* 決済方法が未選択の場合は「-」を表示する（フォールバック） */}
+            {/* 無料はサクセスカラー、有料はエラーカラーで表示する */}
             {!selectedPayment || selectedPayment === ""
               ? "-"
               : getSelectedPaymentFee() > 0
-                ? "¥" + getSelectedPaymentFee().toLocaleString()
-                : "¥0（無料）"}
+                ? <span style={{ color: "var(--color-error)" }}>{"¥" + getSelectedPaymentFee().toLocaleString()}</span>
+                : <span style={{ color: "var(--color-success)" }}>{"¥0（無料）"}</span>}
           </span>
         </div>
 
@@ -1425,7 +1422,7 @@ const Payment: React.FC = () => {
               display: "flex",
               justifyContent: "space-between",
               padding: "5px 0",
-              color: "#2ecc71",
+              color: "var(--color-success)",
               fontWeight: "bold",
             }}
           >
@@ -1441,7 +1438,7 @@ const Payment: React.FC = () => {
               display: "flex",
               justifyContent: "space-between",
               padding: "5px 0",
-              color: "#e67e22",
+              color: "var(--color-warning)",
               fontWeight: "bold",
             }}
           >
@@ -1451,13 +1448,14 @@ const Payment: React.FC = () => {
         )}
 
         {/* 総合計金額 */}
+        {/* 上ボーダーにはCSS変数のテキストカラーを使う */}
         <div
           style={{
             display: "flex",
             justifyContent: "space-between",
             marginTop: "5px",
             paddingTop: "10px",
-            borderTop: "2px solid #333",
+            borderTop: "2px solid var(--color-text)",
             fontWeight: "bold",
             fontSize: "18px",
           }}
@@ -1480,41 +1478,24 @@ const Payment: React.FC = () => {
           marginTop: "20px",
         }}
       >
-        {/* お届け先入力に戻るボタン */}
+        {/* お届け先入力に戻るボタン（btn-secondaryクラスを使う） */}
         <button
           onClick={handleBackToShipping}
-          style={{
-            padding: "12px 30px",
-            backgroundColor: "#95a5a6",
-            color: "white",
-            border: "none",
-            borderRadius: "5px",
-            cursor: "pointer",
-            fontSize: "16px",
-          }}
+          className="btn-secondary"
         >
           ← お届け先に戻る
         </button>
 
-        {/* 注文を確定するボタン */}
+        {/* 注文を確定するボタン（btn-accentクラスを使う） */}
+        {/* 決済方法が未選択の場合は無効化（disabled）にする */}
         <button
           onClick={handleConfirmOrder}
           disabled={!selectedPayment || selectedPayment === ""}
+          className="btn-accent"
           style={{
-            padding: "12px 30px",
-            backgroundColor:
-              selectedPayment && selectedPayment !== ""
-                ? "#e74c3c"
-                : "#ccc",
-            color: "white",
-            border: "none",
-            borderRadius: "5px",
-            cursor:
-              selectedPayment && selectedPayment !== ""
-                ? "pointer"
-                : "not-allowed",
-            fontSize: "16px",
-            fontWeight: "bold",
+            // 無効化時はグレーアウトして押せないようにする
+            opacity: selectedPayment && selectedPayment !== "" ? 1 : 0.5,
+            cursor: selectedPayment && selectedPayment !== "" ? "pointer" : "not-allowed",
           }}
         >
           注文を確定する

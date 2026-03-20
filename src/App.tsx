@@ -1,16 +1,64 @@
 // ====================================
 // アプリケーションのメインコンポーネント
-// ルーティングの設定を行う
+// ナビゲーションバーとルーティングの設定を行う
 // ====================================
 
 import React from "react";
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, useNavigate } from "react-router-dom";
 import ProductList from "./pages/ProductList";
 import Cart from "./pages/Cart";
 import Shipping from "./pages/Shipping";
 import Payment from "./pages/Payment";
 import ProductDetail from "./pages/ProductDetail";
 import OrderDetail from "./pages/OrderDetail";
+import { useCart } from "./context/CartContext";
+import "./App.css";
+
+// ナビゲーションバーコンポーネント
+// 全ページの上部に表示されるヘッダー
+const Navbar: React.FC = () => {
+  // ページ遷移用のフック
+  const navigate = useNavigate();
+
+  // カートの情報を取得する
+  const { getTotalCount } = useCart();
+
+  // トップページに戻るハンドラー
+  const handleGoToTop = () => {
+    navigate("/");
+  };
+
+  // カートページに遷移するハンドラー
+  const handleGoToCart = () => {
+    navigate("/cart");
+  };
+
+  return (
+    <nav className="navbar">
+      {/* ロゴ部分（クリックでトップに戻る） */}
+      <div className="navbar-logo" onClick={handleGoToTop}>
+        <span>dorodango</span>
+      </div>
+
+      {/* 右側のアクションボタン群 */}
+      <div className="navbar-actions">
+        {/* カートボタン */}
+        <button
+          className="navbar-btn navbar-btn-cart"
+          onClick={handleGoToCart}
+        >
+          カート
+          {/* カートに商品がある場合はバッジを表示する（フォールバック付き） */}
+          {getTotalCount() > 0 && (
+            <span className="cart-badge">
+              {getTotalCount() || 0}
+            </span>
+          )}
+        </button>
+      </div>
+    </nav>
+  );
+};
 
 // Appコンポーネント
 // 各ページへのルーティングを定義する
@@ -19,10 +67,12 @@ function App() {
     <div
       style={{
         minHeight: "100vh",
-        backgroundColor: "#f5f5f5",
-        fontFamily: "sans-serif",
+        backgroundColor: "var(--color-bg)",
       }}
     >
+      {/* ナビゲーションバー（全ページ共通） */}
+      <Navbar />
+
       {/* ルーティングの設定 */}
       <Routes>
         {/* 商品一覧ページ（トップページ） */}

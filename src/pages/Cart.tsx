@@ -111,15 +111,9 @@ const Cart: React.FC = () => {
 
   return (
     <div style={{ padding: "20px", maxWidth: "900px", margin: "0 auto" }}>
-      {/* ページのヘッダー部分 */}
-      <div
-        style={{
-          marginBottom: "30px",
-          borderBottom: "2px solid #333",
-          paddingBottom: "15px",
-        }}
-      >
-        <h1>🛒 カート</h1>
+      {/* ページのヘッダー部分 - page-headerクラスで統一スタイルを適用する */}
+      <div className="page-header">
+        <h1>カート</h1>
       </div>
 
       {/* カートの中身を表示する */}
@@ -134,16 +128,16 @@ const Cart: React.FC = () => {
             }
 
             return (
+              // cardクラスで統一されたカードスタイルを適用する
               <div
                 key={item.product.id}
+                className="card"
                 style={{
                   display: "flex",
                   alignItems: "center",
                   padding: "15px",
                   marginBottom: "10px",
-                  border: "1px solid #ddd",
-                  borderRadius: "8px",
-                  backgroundColor: "#fff",
+                  borderRadius: "var(--radius-lg)",
                   gap: "15px",
                 }}
               >
@@ -155,7 +149,7 @@ const Cart: React.FC = () => {
                     width: "100px",
                     height: "100px",
                     objectFit: "cover",
-                    borderRadius: "4px",
+                    borderRadius: "var(--radius-md)",
                   }}
                 />
 
@@ -166,17 +160,17 @@ const Cart: React.FC = () => {
                     {item.product.name || "名称未設定"}
                   </h3>
 
-                  {/* 価格 */}
-                  <p style={{ margin: "0", color: "#e74c3c", fontWeight: "bold" }}>
+                  {/* 価格 - プライマリーカラーで統一する */}
+                  <p style={{ margin: "0", color: "var(--color-primary)", fontWeight: "bold" }}>
                     ¥{item.product.price !== undefined && item.product.price !== null
                       ? item.product.price.toLocaleString()
                       : "---"}
                   </p>
                 </div>
 
-                {/* 数量変更ボタン */}
+                {/* 数量変更ボタン - ピル型のボタンにする */}
                 <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-                  {/* マイナスボタン */}
+                  {/* マイナスボタン - プライマリーカラーのピル型ボタン */}
                   <button
                     onClick={() =>
                       handleDecreaseQuantity(item.product.id, item.quantity)
@@ -186,20 +180,23 @@ const Cart: React.FC = () => {
                       height: "35px",
                       fontSize: "18px",
                       cursor: "pointer",
-                      border: "1px solid #ccc",
-                      borderRadius: "4px",
-                      backgroundColor: "#f5f5f5",
+                      border: "none",
+                      borderRadius: "var(--radius-md)",
+                      backgroundColor: "var(--color-primary-bg)",
+                      color: "var(--color-primary)",
+                      fontWeight: "bold",
+                      transition: "all var(--transition-fast)",
                     }}
                   >
                     -
                   </button>
 
                   {/* 現在の数量 */}
-                  <span style={{ fontSize: "18px", minWidth: "30px", textAlign: "center" }}>
+                  <span style={{ fontSize: "18px", minWidth: "30px", textAlign: "center", fontWeight: "600" }}>
                     {item.quantity || 0}
                   </span>
 
-                  {/* プラスボタン */}
+                  {/* プラスボタン - プライマリーカラーのピル型ボタン */}
                   <button
                     onClick={() =>
                       handleIncreaseQuantity(item.product.id, item.quantity)
@@ -209,9 +206,12 @@ const Cart: React.FC = () => {
                       height: "35px",
                       fontSize: "18px",
                       cursor: "pointer",
-                      border: "1px solid #ccc",
-                      borderRadius: "4px",
-                      backgroundColor: "#f5f5f5",
+                      border: "none",
+                      borderRadius: "var(--radius-md)",
+                      backgroundColor: "var(--color-primary-bg)",
+                      color: "var(--color-primary)",
+                      fontWeight: "bold",
+                      transition: "all var(--transition-fast)",
                     }}
                   >
                     +
@@ -227,17 +227,10 @@ const Cart: React.FC = () => {
                   </p>
                 </div>
 
-                {/* 削除ボタン */}
+                {/* 削除ボタン - btn-dangerクラスで統一スタイルを適用する */}
                 <button
+                  className="btn-danger"
                   onClick={() => handleRemoveItem(item.product.id)}
-                  style={{
-                    padding: "8px 12px",
-                    backgroundColor: "#e74c3c",
-                    color: "white",
-                    border: "none",
-                    borderRadius: "4px",
-                    cursor: "pointer",
-                  }}
                 >
                   削除
                 </button>
@@ -312,13 +305,14 @@ const Cart: React.FC = () => {
             };
 
             return (
+              // おすすめバナー - 警告カラーの背景とボーダーで目立たせる
               <div
                 style={{
                   marginTop: "15px",
                   padding: "15px",
-                  backgroundColor: "#fff8e1",
-                  borderRadius: "8px",
-                  border: "2px solid #ffb300",
+                  backgroundColor: "var(--color-warning-bg)",
+                  borderRadius: "var(--radius-lg)",
+                  border: "2px solid var(--color-warning)",
                   display: "flex",
                   alignItems: "center",
                   gap: "15px",
@@ -332,8 +326,8 @@ const Cart: React.FC = () => {
                     width: "80px",
                     height: "80px",
                     objectFit: "cover",
-                    borderRadius: "6px",
-                    border: "1px solid #eee",
+                    borderRadius: "var(--radius-md)",
+                    border: "1px solid var(--color-border)",
                     flexShrink: 0,
                   }}
                 />
@@ -341,39 +335,32 @@ const Cart: React.FC = () => {
                 {/* おすすめ情報 */}
                 <div style={{ flex: 1 }}>
                   {/* おすすめタイトル */}
-                  <div style={{ fontWeight: "bold", color: "#e65100", fontSize: "14px", marginBottom: "4px" }}>
-                    💡 セット割引でおトク！
+                  <div style={{ fontWeight: "bold", color: "var(--color-warning)", fontSize: "14px", marginBottom: "4px" }}>
+                    セット割引でおトク！
                   </div>
 
                   {/* おすすめ説明文 */}
-                  <div style={{ fontSize: "13px", color: "#555", marginBottom: "6px" }}>
+                  <div style={{ fontSize: "13px", color: "var(--color-text-secondary)", marginBottom: "6px" }}>
                     カートの「{currentProductName}」に「{recommendProductName}」を追加すると
-                    <span style={{ fontWeight: "bold", color: "#e74c3c" }}> 500円引き </span>
+                    <span style={{ fontWeight: "bold", color: "var(--color-primary)" }}> 500円引き </span>
                     になります！
                   </div>
 
                   {/* おすすめ商品の価格 */}
-                  <div style={{ fontSize: "13px", color: "#888" }}>
+                  <div style={{ fontSize: "13px", color: "var(--color-text-muted)" }}>
                     {recommendProductName}: ¥{recommendProduct.price ? recommendProduct.price.toLocaleString() : "---"}
                     → セット割引後
-                    <span style={{ fontWeight: "bold", color: "#2ecc71" }}>
+                    <span style={{ fontWeight: "bold", color: "var(--color-success)" }}>
                       {" "}実質¥{recommendProduct.price ? (recommendProduct.price - 500).toLocaleString() : "---"}
                     </span>
                   </div>
                 </div>
 
-                {/* カートに追加ボタン */}
+                {/* カートに追加ボタン - btn-accentクラスで統一スタイルを適用する */}
                 <button
+                  className="btn-accent"
                   onClick={handleAddRecommend}
                   style={{
-                    padding: "10px 16px",
-                    backgroundColor: "#ff8f00",
-                    color: "white",
-                    border: "none",
-                    borderRadius: "5px",
-                    cursor: "pointer",
-                    fontSize: "14px",
-                    fontWeight: "bold",
                     whiteSpace: "nowrap",
                     flexShrink: 0,
                   }}
@@ -384,13 +371,13 @@ const Cart: React.FC = () => {
             );
           })()}
 
-          {/* 合計金額の表示 */}
+          {/* 合計金額の表示 - 高さのある背景色でセクションを区切る */}
           <div
             style={{
               marginTop: "20px",
               padding: "20px",
-              backgroundColor: "#f9f9f9",
-              borderRadius: "8px",
+              backgroundColor: "var(--color-bg-elevated)",
+              borderRadius: "var(--radius-lg)",
             }}
           >
             {/* 商品小計 */}
@@ -417,7 +404,7 @@ const Cart: React.FC = () => {
                   display: "flex",
                   justifyContent: "space-between",
                   padding: "5px 0",
-                  color: "#e67e22",
+                  color: "var(--color-warning)",
                   fontWeight: "bold",
                   fontSize: "15px",
                 }}
@@ -427,14 +414,14 @@ const Cart: React.FC = () => {
               </div>
             )}
 
-            {/* 合計金額（セット割引を引いた金額） */}
+            {/* 合計金額（セット割引を引いた金額） - ボーダーカラーで区切り線を引く */}
             <div
               style={{
                 display: "flex",
                 justifyContent: "space-between",
                 marginTop: "10px",
                 paddingTop: "10px",
-                borderTop: "2px solid #333",
+                borderTop: "2px solid var(--color-border)",
                 fontWeight: "bold",
                 fontSize: "20px",
               }}
@@ -465,57 +452,38 @@ const Cart: React.FC = () => {
               justifyContent: "space-between",
             }}
           >
-            {/* 買い物を続けるボタン */}
+            {/* 買い物を続けるボタン - btn-secondaryクラスで統一スタイルを適用する */}
             <button
+              className="btn-secondary"
               onClick={handleBackToProducts}
-              style={{
-                padding: "12px 30px",
-                backgroundColor: "#95a5a6",
-                color: "white",
-                border: "none",
-                borderRadius: "5px",
-                cursor: "pointer",
-                fontSize: "16px",
-              }}
             >
               ← 買い物を続ける
             </button>
 
-            {/* レジに進むボタン */}
+            {/* レジに進むボタン - btn-accentクラスで統一スタイルを適用する */}
             <button
+              className="btn-accent"
               onClick={handleProceedToShipping}
-              style={{
-                padding: "12px 30px",
-                backgroundColor: "#ff6600",
-                color: "white",
-                border: "none",
-                borderRadius: "5px",
-                cursor: "pointer",
-                fontSize: "16px",
-              }}
             >
               レジに進む →
             </button>
           </div>
         </div>
       ) : (
-        // カートが空の場合（フォールバック）
-        <div style={{ textAlign: "center", padding: "50px 0" }}>
-          <p style={{ fontSize: "18px", color: "#999" }}>
-            カートに商品が入っていません。
+        // カートが空の場合（フォールバック） - エレガントな空状態を表示する
+        <div style={{ textAlign: "center", padding: "60px 20px" }}>
+          {/* 空カートのメッセージ - ミュートカラーで控えめに表示する */}
+          <p style={{ fontSize: "20px", color: "var(--color-text-muted)", marginBottom: "8px", fontWeight: "500" }}>
+            カートに商品が入っていません
           </p>
+          {/* サブテキスト - さらに控えめなトーンで案内する */}
+          <p style={{ fontSize: "14px", color: "var(--color-text-muted)", marginBottom: "24px" }}>
+            商品一覧から気になるアイテムを追加してみましょう
+          </p>
+          {/* 商品一覧へ戻るボタン - btn-primaryクラスで目立たせる */}
           <button
+            className="btn-primary"
             onClick={handleBackToProducts}
-            style={{
-              marginTop: "20px",
-              padding: "12px 30px",
-              backgroundColor: "#3498db",
-              color: "white",
-              border: "none",
-              borderRadius: "5px",
-              cursor: "pointer",
-              fontSize: "16px",
-            }}
           >
             商品一覧へ戻る
           </button>
