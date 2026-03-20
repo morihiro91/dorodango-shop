@@ -11,7 +11,7 @@ import { useCart } from "../context/CartContext";
 // 商品一覧ページのコンポーネント
 const ProductList: React.FC = () => {
   // カートの操作用フック
-  const { addToCart, getTotalCount } = useCart();
+  const { addToCart, getTotalCount, cartItems } = useCart();
 
   // ページ遷移用のフック
   const navigate = useNavigate();
@@ -90,8 +90,37 @@ const ProductList: React.FC = () => {
     // カートに追加する
     addToCart(product);
 
-    // 追加できたことをアラートで知らせる
-    alert(product.name + " をカートに追加しました！");
+    // セット割引のおすすめメッセージを組み立てる
+    // プレミアムTシャツ（ID:1）を追加した場合 → ジーンズがカートにないならおすすめ
+    // デニムジーンズ（ID:2）を追加した場合 → Tシャツがカートにないならおすすめ
+    let comboMessage = "";
+
+    if (product.id === 1) {
+      // Tシャツを追加した → ジーンズがカートに入っているか確認する
+      const hasJeans = cartItems.find((item) => {
+        if (!item || !item.product) {
+          return false;
+        }
+        return item.product.id === 2;
+      });
+      if (!hasJeans) {
+        comboMessage = "\n\n💡 デニムジーンズも一緒に購入するとセット割引で500円引き！";
+      }
+    } else if (product.id === 2) {
+      // ジーンズを追加した → Tシャツがカートに入っているか確認する
+      const hasTshirt = cartItems.find((item) => {
+        if (!item || !item.product) {
+          return false;
+        }
+        return item.product.id === 1;
+      });
+      if (!hasTshirt) {
+        comboMessage = "\n\n💡 プレミアムTシャツも一緒に購入するとセット割引で500円引き！";
+      }
+    }
+
+    // 追加できたことをアラートで知らせる（おすすめメッセージがあれば一緒に表示する）
+    alert(product.name + " をカートに追加しました！" + comboMessage);
   };
 
   // カートページに遷移するハンドラー

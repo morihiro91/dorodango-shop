@@ -7,11 +7,12 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
 import { useCart } from "../context/CartContext";
+import products from "../data/products";
 
 // カートページのコンポーネント
 const Cart: React.FC = () => {
   // カートの操作用フック
-  const { cartItems, removeFromCart, updateQuantity, getTotalPrice } =
+  const { cartItems, removeFromCart, updateQuantity, getTotalPrice, addToCart } =
     useCart();
 
   // ページ遷移用のフック
@@ -243,6 +244,145 @@ const Cart: React.FC = () => {
               </div>
             );
           })}
+
+          {/* セット割引のおすすめバナー */}
+          {/* プレミアムTシャツかデニムジーンズの片方だけカートに入っている場合に表示する */}
+          {(() => {
+            // カートが空の場合は何も表示しない（フォールバック）
+            if (!cartItems || cartItems.length === 0) {
+              return null;
+            }
+
+            // プレミアムTシャツ（商品ID:1）がカートに入っているか確認する
+            const hasTshirt = cartItems.find((item) => {
+              if (!item || !item.product) {
+                return false;
+              }
+              return item.product.id === 1;
+            });
+
+            // デニムジーンズ（商品ID:2）がカートに入っているか確認する
+            const hasJeans = cartItems.find((item) => {
+              if (!item || !item.product) {
+                return false;
+              }
+              return item.product.id === 2;
+            });
+
+            // 両方入っている場合はおすすめ不要（すでにセット割引が適用される）
+            if (hasTshirt && hasJeans) {
+              return null;
+            }
+
+            // どちらも入っていない場合もおすすめ不要
+            if (!hasTshirt && !hasJeans) {
+              return null;
+            }
+
+            // 片方だけ入っている場合、もう片方をおすすめする
+            // おすすめする商品のIDと名前を決める
+            let recommendProductId = 0;
+            let recommendProductName = "";
+            let currentProductName = "";
+
+            if (hasTshirt && !hasJeans) {
+              // Tシャツだけ入っている → ジーンズをおすすめ
+              recommendProductId = 2;
+              recommendProductName = "デニムジーンズ";
+              currentProductName = "プレミアムTシャツ";
+            } else if (hasJeans && !hasTshirt) {
+              // ジーンズだけ入っている → Tシャツをおすすめ
+              recommendProductId = 1;
+              recommendProductName = "プレミアムTシャツ";
+              currentProductName = "デニムジーンズ";
+            }
+
+            // おすすめ商品のデータを取得する
+            const recommendProduct = products.find((p) => p.id === recommendProductId);
+
+            // 商品データが見つからない場合は何も表示しない（フォールバック）
+            if (!recommendProduct) {
+              return null;
+            }
+
+            // おすすめ商品をカートに追加するハンドラー
+            const handleAddRecommend = () => {
+              addToCart(recommendProduct);
+              alert(recommendProduct.name + " をカートに追加しました！\nセット割引で500円引きになります！");
+            };
+
+            return (
+              <div
+                style={{
+                  marginTop: "15px",
+                  padding: "15px",
+                  backgroundColor: "#fff8e1",
+                  borderRadius: "8px",
+                  border: "2px solid #ffb300",
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "15px",
+                }}
+              >
+                {/* おすすめ商品の画像 */}
+                <img
+                  src={recommendProduct.image || "https://placehold.co/80x80?text=No+Image"}
+                  alt={recommendProduct.name || "商品画像"}
+                  style={{
+                    width: "80px",
+                    height: "80px",
+                    objectFit: "cover",
+                    borderRadius: "6px",
+                    border: "1px solid #eee",
+                    flexShrink: 0,
+                  }}
+                />
+
+                {/* おすすめ情報 */}
+                <div style={{ flex: 1 }}>
+                  {/* おすすめタイトル */}
+                  <div style={{ fontWeight: "bold", color: "#e65100", fontSize: "14px", marginBottom: "4px" }}>
+                    💡 セット割引でおトク！
+                  </div>
+
+                  {/* おすすめ説明文 */}
+                  <div style={{ fontSize: "13px", color: "#555", marginBottom: "6px" }}>
+                    カートの「{currentProductName}」に「{recommendProductName}」を追加すると
+                    <span style={{ fontWeight: "bold", color: "#e74c3c" }}> 500円引き </span>
+                    になります！
+                  </div>
+
+                  {/* おすすめ商品の価格 */}
+                  <div style={{ fontSize: "13px", color: "#888" }}>
+                    {recommendProductName}: ¥{recommendProduct.price ? recommendProduct.price.toLocaleString() : "---"}
+                    → セット割引後
+                    <span style={{ fontWeight: "bold", color: "#2ecc71" }}>
+                      {" "}実質¥{recommendProduct.price ? (recommendProduct.price - 500).toLocaleString() : "---"}
+                    </span>
+                  </div>
+                </div>
+
+                {/* カートに追加ボタン */}
+                <button
+                  onClick={handleAddRecommend}
+                  style={{
+                    padding: "10px 16px",
+                    backgroundColor: "#ff8f00",
+                    color: "white",
+                    border: "none",
+                    borderRadius: "5px",
+                    cursor: "pointer",
+                    fontSize: "14px",
+                    fontWeight: "bold",
+                    whiteSpace: "nowrap",
+                    flexShrink: 0,
+                  }}
+                >
+                  追加する
+                </button>
+              </div>
+            );
+          })()}
 
           {/* 合計金額の表示 */}
           <div
