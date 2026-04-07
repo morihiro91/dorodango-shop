@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useCart } from "../context/CartContext";
 import { AppliedCoupon } from "../data/coupons";
 import { findPaymentMethod, getPaymentFee } from "../data/paymentMethods";
-import { getCouponDiscount, getComboDiscount, getGrandTotal } from "../utils/discount";
+import { getCouponDiscount, getComboDiscount, getComboDiscountLabel, getGrandTotal } from "../utils/discount";
 import LunchtimeSlotBanner from "../components/LunchtimeSlotBanner";
 import PaymentMethodSelector from "../components/PaymentMethodSelector";
 import CouponForm from "../components/CouponForm";
@@ -20,6 +20,7 @@ const Payment: React.FC = () => {
   const subtotal = getTotalPrice() || 0;
   const fee = getPaymentFee(selectedPayment);
   const comboDiscount = getComboDiscount(cartItems);
+  const comboLabel = getComboDiscountLabel(cartItems);
   const couponDiscountAmount = getCouponDiscount(appliedCoupons, subtotal, fee);
   const grandTotal = getGrandTotal(subtotal, fee, couponDiscountAmount, comboDiscount);
 
@@ -43,8 +44,8 @@ const Payment: React.FC = () => {
       const couponNames = appliedCoupons.map((c) => c.label).join("、");
       confirmMessage += `クーポン割引（${couponNames}）: -¥${couponDiscountAmount.toLocaleString()}\n`;
     }
-    if (comboDiscount > 0) {
-      confirmMessage += `セット割引（Tシャツ＋ジーンズ）: -¥${comboDiscount.toLocaleString()}\n`;
+    if (comboDiscount > 0 && comboLabel) {
+      confirmMessage += `${comboLabel}: -¥${comboDiscount.toLocaleString()}\n`;
     }
     confirmMessage += `合計金額: ¥${grandTotal.toLocaleString()}`;
 
@@ -128,10 +129,9 @@ const Payment: React.FC = () => {
       <CouponForm
         cartItems={cartItems}
         appliedCoupons={appliedCoupons}
+        discountAmount={couponDiscountAmount}
         onApply={(coupon) => setAppliedCoupons([...appliedCoupons, coupon])}
         onRemove={(i) => setAppliedCoupons(appliedCoupons.filter((_c, idx) => idx !== i))}
-        subtotal={subtotal}
-        fee={fee}
       />
 
       <OrderSummary
@@ -141,6 +141,7 @@ const Payment: React.FC = () => {
         selectedPayment={selectedPayment}
         couponDiscount={couponDiscountAmount}
         comboDiscount={comboDiscount}
+        comboDiscountLabel={comboLabel}
         grandTotal={grandTotal}
         appliedCoupons={appliedCoupons}
       />

@@ -1,30 +1,26 @@
 import React, { useState } from "react";
 import { AppliedCoupon } from "../data/coupons";
 import { CartItem } from "../context/CartContext";
-import { validateCoupon, getCouponDiscount } from "../utils/discount";
+import { validateCoupon } from "../utils/couponValidation";
 
 type Props = {
   cartItems: CartItem[];
   appliedCoupons: AppliedCoupon[];
+  discountAmount: number;
   onApply: (coupon: AppliedCoupon) => void;
   onRemove: (index: number) => void;
-  subtotal: number;
-  fee: number;
 };
 
 const CouponForm: React.FC<Props> = ({
   cartItems,
   appliedCoupons,
+  discountAmount,
   onApply,
   onRemove,
-  subtotal,
-  fee,
 }) => {
   const [couponCode, setCouponCode] = useState("");
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
-
-  const discountAmount = getCouponDiscount(appliedCoupons, subtotal, fee);
 
   const handleApply = () => {
     const trimmedCode = couponCode.trim();

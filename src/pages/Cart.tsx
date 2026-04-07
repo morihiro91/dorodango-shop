@@ -8,7 +8,7 @@ import React from "react";
 import { useNavigate } from "react-router-dom";
 import { useCart } from "../context/CartContext";
 import products from "../data/products";
-import { getComboDiscount, getComboRecommendation } from "../utils/discount";
+import { getComboDiscount, getComboDiscountLabel, getComboRecommendation } from "../utils/discount";
 
 // カートページのコンポーネント
 const Cart: React.FC = () => {
@@ -65,8 +65,8 @@ const Cart: React.FC = () => {
     updateQuantity(productId, newQuantity);
   };
 
-  // セット割引額（共通ユーティリティを使用）
   const comboDiscount = getComboDiscount(cartItems);
+  const comboLabel = getComboDiscountLabel(cartItems);
 
   // 商品を削除するハンドラー
   const handleRemoveItem = (productId: number) => {
@@ -306,7 +306,7 @@ const Cart: React.FC = () => {
                   fontSize: "15px",
                 }}
               >
-                <span>セット割引（Tシャツ＋ジーンズ）</span>
+                <span>{comboLabel}</span>
                 <span>-¥{comboDiscount.toLocaleString()}</span>
               </div>
             )}

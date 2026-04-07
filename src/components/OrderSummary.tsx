@@ -9,6 +9,7 @@ type Props = {
   selectedPayment: string;
   couponDiscount: number;
   comboDiscount: number;
+  comboDiscountLabel: string | null;
   grandTotal: number;
   appliedCoupons: AppliedCoupon[];
 };
@@ -20,6 +21,7 @@ const OrderSummary: React.FC<Props> = ({
   selectedPayment,
   couponDiscount,
   comboDiscount,
+  comboDiscountLabel,
   grandTotal,
   appliedCoupons,
 }) => (
@@ -108,7 +110,7 @@ const OrderSummary: React.FC<Props> = ({
           fontWeight: "bold",
         }}
       >
-        <span>セット割引（Tシャツ＋ジーンズ）</span>
+        <span>{comboDiscountLabel}</span>
         <span>-¥{comboDiscount.toLocaleString()}</span>
       </div>
     )}

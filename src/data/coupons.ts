@@ -15,6 +15,7 @@ export type CouponDefinition = {
   exclusiveGroup?: string;
   maxUsesPerItem?: number;
   requiresProductId?: number;
+  requiresProductLabel?: string;
   targetProductIds?: number[];
   minimumTargetTotal?: number;
   targetProductLabels?: string;
@@ -54,6 +55,7 @@ const couponDefinitions: CouponDefinition[] = [
     label: "デニムジーンズ1000円引き",
     discountAmount: 1000,
     requiresProductId: 2,
+    requiresProductLabel: "デニムジーンズ",
     maxUsesPerItem: 1,
   },
   {
