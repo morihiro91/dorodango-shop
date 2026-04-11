@@ -1,20 +1,7 @@
-// ====================================
-// カートのコンテキスト
-// アプリ全体でカートの状態を共有するために使う
-// React の Context API を使って実装する
-// ====================================
-
 import React, { createContext, useState, useContext } from "react";
-import { Product } from "../data/products";
+import type { Product, CartItem } from "../domain/models";
 
-// カートに入っている商品の型定義
-// 商品情報に加えて、数量（quantity）を持つ
-export type CartItem = {
-  // 商品の情報
-  product: Product;
-  // カートに入っている数量
-  quantity: number;
-};
+export type { CartItem } from "../domain/models";
 
 // コンテキストの型定義
 // カートの操作に必要な関数を全部定義する

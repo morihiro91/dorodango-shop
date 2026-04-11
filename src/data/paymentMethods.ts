@@ -1,10 +1,6 @@
-export type PaymentMethod = {
-  id: string;
-  name: string;
-  description: string;
-  icon: string;
-  fee: number;
-};
+import type { PaymentMethod } from "../domain/models";
+
+export type { PaymentMethod } from "../domain/models";
 
 const paymentMethods: PaymentMethod[] = [
   {

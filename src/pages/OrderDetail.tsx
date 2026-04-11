@@ -1,40 +1,6 @@
-// ====================================
-// 注文明細ページ
-// 注文完了後に注文の詳細情報を表示する
-// 注文番号、注文日時、商品一覧、決済方法、合計金額などを表示する
-// ====================================
-
 import React from "react";
 import { useNavigate, useLocation } from "react-router-dom";
-
-// 注文明細に表示する商品の型定義
-type OrderItem = {
-  // 商品名
-  name: string;
-  // 商品の価格（税込・1個あたり）
-  price: number;
-  // 数量
-  quantity: number;
-  // 商品画像のURL
-  image: string;
-};
-
-// 注文データの型定義
-// Payment.tsxからnavigateのstateで渡される
-type OrderData = {
-  // 注文番号
-  orderNumber: string;
-  // 注文日時（文字列で渡される）
-  orderDate: string;
-  // 注文した商品の一覧
-  items: OrderItem[];
-  // 合計金額
-  totalPrice: number;
-  // 選択された決済方法のID
-  paymentMethodId: string;
-  // 選択された決済方法の名前
-  paymentMethodName: string;
-};
+import type { OrderData } from "../domain/models";
 
 // 注文明細ページのコンポーネント
 const OrderDetail: React.FC = () => {

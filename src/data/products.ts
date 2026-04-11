@@ -1,25 +1,5 @@
-// ====================================
-// 商品データ（モック）
-// 実際のプロジェクトではAPIから取得するが、
-// 今回はデモなのでハードコーディングする
-// ====================================
+import { Product } from "../domain/models";
 
-// 商品の型定義
-export type Product = {
-  // 商品ID
-  id: number;
-  // 商品名
-  name: string;
-  // 商品の価格（税込）
-  price: number;
-  // 商品の画像URL（今回はplaceholder画像を使う）
-  image: string;
-  // 商品の説明文
-  description: string;
-};
-
-// モックの商品データ一覧
-// 全部で8商品用意する
 const products: Product[] = [
   {
     id: 1,
@@ -79,5 +59,5 @@ const products: Product[] = [
   },
 ];
 
-// 商品データをエクスポートする
+export type { Product } from "../domain/models";
 export default products;
