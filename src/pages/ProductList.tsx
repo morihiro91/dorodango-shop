@@ -5,14 +5,14 @@ import { useCart } from "../context/CartContext";
 import { useViewerCounts } from "../application/hooks/useViewerCounts";
 import { useProductSearch } from "../application/hooks/useProductSearch";
 import { getComboRecommendation } from "../domain/services";
-import couponDisplayList from "../data/couponDisplayList";
+import CouponPopup from "../components/CouponPopup";
+import ViewerBadge from "../components/ViewerBadge";
 
 const ProductList: React.FC = () => {
   const { addToCart, cartItems } = useCart();
   const navigate = useNavigate();
   const viewerCounts = useViewerCounts(products);
   const { searchKeyword, setSearchKeyword, filteredProducts, clearSearch } = useProductSearch(products);
-
   const [showCouponPopup, setShowCouponPopup] = useState(false);
 
   const handleAddToCart = (productId: number) => {
@@ -21,10 +21,8 @@ const ProductList: React.FC = () => {
 
     addToCart(product);
 
-    // セット割引のおすすめを domain/services から取得
     const updatedCart = [...cartItems, { product, quantity: 1 }];
     const recommendation = getComboRecommendation(updatedCart);
-    // 今追加した商品自体がおすすめされた場合は除外
     const comboMessage =
       recommendation && recommendation.recommendProductId !== productId
         ? `\n\n💡 ${products.find((p) => p.id === recommendation.recommendProductId)?.name}も一緒に購入するとセット割引で500円引き！`
@@ -33,39 +31,22 @@ const ProductList: React.FC = () => {
     alert(product.name + " をカートに追加しました！" + comboMessage);
   };
 
-  const handleGoToDetail = (productId: number) => {
-    navigate("/product/" + productId);
-  };
-
   return (
     <div style={{ padding: "20px", maxWidth: "1200px", margin: "0 auto" }}>
-      {/* ページのヘッダー部分 */}
-      {/* page-headerクラスを使ってモダンなスタイルにする */}
       <div
         className="page-header"
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-        }}
+        style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}
       >
         <h1>商品一覧</h1>
-
-        {/* ヘッダー右側のボタン群 */}
-        <div style={{ display: "flex", gap: "10px", alignItems: "center" }}>
-          {/* クーポン一覧ボタン */}
-          {/* navbar-btnとnavbar-btn-couponクラスでモダンなグラデーションスタイルにする */}
-          <button
-            onClick={() => setShowCouponPopup(true)}
-            className="navbar-btn navbar-btn-coupon"
-          >
-            🎫 クーポン一覧
-          </button>
-        </div>
+        <button
+          onClick={() => setShowCouponPopup(true)}
+          className="navbar-btn navbar-btn-coupon"
+        >
+          🎫 クーポン一覧
+        </button>
       </div>
 
       {/* 検索バー */}
-      {/* 影をつけてモダンな見た目にする */}
       <div
         style={{
           marginBottom: "20px",
@@ -78,18 +59,10 @@ const ProductList: React.FC = () => {
           backgroundColor: "var(--color-bg-card)",
         }}
       >
-        {/* 検索アイコンと入力フィールド */}
-        <div
-          style={{
-            flex: 1,
-            position: "relative",
-          }}
-        >
-          {/* 検索入力フィールド */}
-          {/* input-fieldクラスを使ってモダンなスタイルにする */}
+        <div style={{ flex: 1, position: "relative" }}>
           <input
             type="text"
-            value={searchKeyword || ""} // undefinedの場合は空文字にする（フォールバック）
+            value={searchKeyword}
             onChange={(e) => setSearchKeyword(e.target.value)}
             placeholder="商品名や説明文で検索..."
             className="input-field"
@@ -99,9 +72,7 @@ const ProductList: React.FC = () => {
               boxShadow: "none",
             }}
           />
-
-          {/* クリアボタン（キーワードが入力されている場合のみ表示する） */}
-          {searchKeyword && searchKeyword.length > 0 && (
+          {searchKeyword && (
             <button
               onClick={clearSearch}
               style={{
@@ -123,14 +94,13 @@ const ProductList: React.FC = () => {
         </div>
       </div>
 
-      {/* 検索結果の件数を表示する */}
-      {searchKeyword && searchKeyword.trim() !== "" && (
+      {searchKeyword.trim() && (
         <p style={{ marginBottom: "15px", color: "var(--color-text-secondary)" }}>
-          「{searchKeyword}」の検索結果: {filteredProducts ? filteredProducts.length : 0}件
+          「{searchKeyword}」の検索結果: {filteredProducts.length}件
         </p>
       )}
 
-      {/* 商品一覧のグリッド表示 */}
+      {/* 商品グリッド */}
       <div
         style={{
           display: "grid",
@@ -138,375 +108,66 @@ const ProductList: React.FC = () => {
           gap: "20px",
         }}
       >
-        {/* 商品データをループして1つずつ表示する */}
-        {filteredProducts && filteredProducts.length > 0 ? (
-          // 商品がある場合
-          filteredProducts.map((product) => {
-            return (
-              <div
-                key={product.id}
-                // cardクラスを使ってモダンなカードスタイルにする
-                className="card"
+        {filteredProducts.length > 0 ? (
+          filteredProducts.map((product) => (
+            <div key={product.id} className="card" style={{ padding: "15px", overflow: "hidden" }}>
+              <ViewerBadge count={viewerCounts[product.id] || 0} />
+
+              <img
+                src={product.image}
+                alt={product.name}
+                onClick={() => navigate(`/product/${product.id}`)}
                 style={{
-                  padding: "15px",
-                  overflow: "hidden",
+                  width: "100%",
+                  height: "200px",
+                  objectFit: "cover",
+                  borderRadius: "var(--radius-md)",
+                  cursor: "pointer",
+                }}
+              />
+
+              <h3
+                onClick={() => navigate(`/product/${product.id}`)}
+                style={{
+                  marginTop: "10px",
+                  marginBottom: "5px",
+                  cursor: "pointer",
+                  color: "var(--color-primary)",
+                  transition: "color var(--transition-fast)",
                 }}
               >
-                {/* 現在見ている人数の表示 */}
-                {/* 商品IDに対応する閲覧人数を取得して表示する */}
-                {/* CSS変数の色を使ってモダンな見た目にする */}
-                <div
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: "5px",
-                    marginBottom: "8px",
-                    padding: "4px 8px",
-                    backgroundColor:
-                      // 閲覧人数が多い場合は色を変える（フォールバック付き）
-                      (viewerCounts[product.id] || 0) >= 20
-                        ? "var(--color-error-bg)" // 20人以上は赤っぽい背景（人気！）
-                        : (viewerCounts[product.id] || 0) >= 10
-                          ? "var(--color-warning-bg)" // 10人以上はオレンジっぽい背景
-                          : "var(--color-success-bg)", // 10人未満は緑っぽい背景
-                    borderRadius: "var(--radius-sm)",
-                    fontSize: "12px",
-                    color:
-                      (viewerCounts[product.id] || 0) >= 20
-                        ? "var(--color-error)"
-                        : (viewerCounts[product.id] || 0) >= 10
-                          ? "var(--color-warning)"
-                          : "var(--color-success)",
-                    fontWeight: "bold",
-                  }}
-                >
-                  {/* 目のアイコン */}
-                  <span>👀</span>
+                {product.name}
+              </h3>
 
-                  {/* 閲覧人数のテキスト */}
-                  <span>
-                    現在 {viewerCounts[product.id] !== undefined && viewerCounts[product.id] !== null
-                      ? viewerCounts[product.id]
-                      : "---"} 人が閲覧中
-                  </span>
+              <p style={{ color: "var(--color-text-secondary)", fontSize: "14px", minHeight: "40px" }}>
+                {product.description}
+              </p>
 
-                  {/* 20人以上の場合は「人気！」のバッジを表示する */}
-                  {(viewerCounts[product.id] || 0) >= 20 && (
-                    <span
-                      style={{
-                        marginLeft: "4px",
-                        padding: "1px 6px",
-                        backgroundColor: "var(--color-error)",
-                        color: "#fff",
-                        borderRadius: "var(--radius-full)",
-                        fontSize: "10px",
-                      }}
-                    >
-                      人気！
-                    </span>
-                  )}
-                </div>
+              <p style={{ fontSize: "20px", fontWeight: "bold", color: "var(--color-primary)" }}>
+                ¥{product.price.toLocaleString()}
+              </p>
 
-                {/* 商品画像（クリックで明細ページに遷移する） */}
-                <img
-                  src={product.image || "https://placehold.co/300x300?text=No+Image"}
-                  alt={product.name || "商品画像"}
-                  onClick={() => handleGoToDetail(product.id)}
-                  style={{
-                    width: "100%",
-                    height: "200px",
-                    objectFit: "cover",
-                    borderRadius: "var(--radius-md)",
-                    cursor: "pointer",
-                  }}
-                />
-
-                {/* 商品名（クリックで明細ページに遷移する） */}
-                {/* ホバー時にvar(--color-primary)の色になるようにする */}
-                <h3
-                  onClick={() => handleGoToDetail(product.id)}
-                  style={{
-                    marginTop: "10px",
-                    marginBottom: "5px",
-                    cursor: "pointer",
-                    color: "var(--color-primary)",
-                    transition: "color var(--transition-fast)",
-                  }}
-                >
-                  {product.name || "名称未設定"}
-                </h3>
-
-                {/* 商品説明 */}
-                <p
-                  style={{
-                    color: "var(--color-text-secondary)",
-                    fontSize: "14px",
-                    minHeight: "40px",
-                  }}
-                >
-                  {product.description || "説明はありません"}
-                </p>
-
-                {/* 価格表示 */}
-                {/* var(--color-primary)を使ってブランドカラーに合わせる */}
-                <p
-                  style={{
-                    fontSize: "20px",
-                    fontWeight: "bold",
-                    color: "var(--color-primary)",
-                  }}
-                >
-                  ¥{product.price !== undefined && product.price !== null
-                    ? product.price.toLocaleString()
-                    : "---"}
-                </p>
-
-                {/* カートに追加ボタン */}
-                {/* btn-successクラスを使ってモダンなグラデーションボタンにする */}
-                <button
-                  onClick={() => handleAddToCart(product.id)}
-                  className="btn-success"
-                  style={{
-                    width: "100%",
-                  }}
-                >
-                  カートに追加
-                </button>
-              </div>
-            );
-          })
+              <button
+                onClick={() => handleAddToCart(product.id)}
+                className="btn-success"
+                style={{ width: "100%" }}
+              >
+                カートに追加
+              </button>
+            </div>
+          ))
+        ) : searchKeyword.trim() ? (
+          <p style={{ gridColumn: "1 / -1", color: "var(--color-text-muted)", textAlign: "center" }}>
+            該当する商品が見つかりませんでした。別のキーワードでお試しください。
+          </p>
         ) : (
-          // 商品がない場合（フォールバック）
-          // 検索中かどうかでメッセージを変える
-          searchKeyword && searchKeyword.trim() !== "" ? (
-            <p style={{ gridColumn: "1 / -1", color: "var(--color-text-muted)", textAlign: "center" }}>
-              該当する商品が見つかりませんでした。別のキーワードでお試しください。
-            </p>
-          ) : (
-            <p>商品がありません。</p>
-          )
+          <p>商品がありません。</p>
         )}
       </div>
 
-      {/* ====================================
-          クーポン一覧ポップアップ
-          利用可能なクーポンコードを一覧表示する
-          ==================================== */}
-      {showCouponPopup && (
-        <>
-          {/* オーバーレイ（背景の暗い部分） */}
-          {/* クリックするとポップアップを閉じる */}
-          {/* backdrop-filterでぼかし効果をかけてモダンにする */}
-          <div
-            onClick={() => setShowCouponPopup(false)}
-            style={{
-              position: "fixed",
-              top: 0,
-              left: 0,
-              width: "100%",
-              height: "100%",
-              backgroundColor: "rgba(0, 0, 0, 0.5)",
-              backdropFilter: "blur(4px)",
-              zIndex: 999,
-            }}
-          />
-
-          {/* ポップアップ本体 */}
-          {/* var(--shadow-xl)とvar(--radius-lg)でモダンなモーダルにする */}
-          <div
-            style={{
-              position: "fixed",
-              top: "50%",
-              left: "50%",
-              transform: "translate(-50%, -50%)",
-              width: "90%",
-              maxWidth: "550px",
-              maxHeight: "80vh",
-              backgroundColor: "#fff",
-              borderRadius: "var(--radius-lg)",
-              boxShadow: "var(--shadow-xl)",
-              zIndex: 1000,
-              overflow: "hidden",
-              display: "flex",
-              flexDirection: "column" as const,
-            }}
-          >
-            {/* ポップアップのヘッダー */}
-            {/* var(--color-primary)のグラデーションを使ってモダンなヘッダーにする */}
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-                padding: "18px 20px",
-                borderBottom: "2px solid var(--color-border-light)",
-                background: "linear-gradient(135deg, var(--color-primary), var(--color-primary-dark))",
-                color: "#fff",
-              }}
-            >
-              <h2 style={{ margin: 0, fontSize: "18px" }}>
-                🎫 利用可能なクーポン一覧
-              </h2>
-
-              {/* 閉じるボタン */}
-              <button
-                onClick={() => setShowCouponPopup(false)}
-                style={{
-                  background: "none",
-                  border: "none",
-                  color: "#fff",
-                  fontSize: "22px",
-                  cursor: "pointer",
-                  padding: "0 5px",
-                }}
-              >
-                ✕
-              </button>
-            </div>
-
-            {/* 説明テキスト */}
-            <div
-              style={{
-                padding: "12px 20px",
-                backgroundColor: "var(--color-primary-bg)",
-                fontSize: "13px",
-                color: "var(--color-text-secondary)",
-                borderBottom: "1px solid var(--color-border-light)",
-              }}
-            >
-              決済画面のクーポン入力欄にコードを入力してご利用ください。
-            </div>
-
-            {/* クーポン一覧（スクロール可能） */}
-            <div
-              style={{
-                overflowY: "auto",
-                padding: "15px 20px",
-                flex: 1,
-              }}
-            >
-              {/* クーポンデータをループして1つずつ表示する */}
-              {couponDisplayList && couponDisplayList.length > 0 ? (
-                couponDisplayList.map((coupon, index) => {
-                  // 念のためnullチェック（フォールバック）
-                  if (!coupon || !coupon.code) {
-                    return null;
-                  }
-
-                  return (
-                    <div
-                      key={coupon.code + "-" + index}
-                      style={{
-                        padding: "14px",
-                        marginBottom: "10px",
-                        border: "1px solid var(--color-border)",
-                        borderRadius: "var(--radius-md)",
-                        backgroundColor: "var(--color-bg-card)",
-                        transition: "box-shadow var(--transition-fast)",
-                      }}
-                    >
-                      {/* クーポンの上段（アイコン・名前・コード） */}
-                      <div
-                        style={{
-                          display: "flex",
-                          alignItems: "center",
-                          gap: "10px",
-                          marginBottom: "6px",
-                        }}
-                      >
-                        {/* アイコン */}
-                        <span style={{ fontSize: "24px" }}>
-                          {coupon.icon || "🎫"}
-                        </span>
-
-                        {/* クーポン名 */}
-                        <div style={{ flex: 1 }}>
-                          <div
-                            style={{
-                              fontWeight: "bold",
-                              fontSize: "15px",
-                              color: coupon.color || "#333",
-                            }}
-                          >
-                            {coupon.name || "クーポン名なし"}
-                          </div>
-                        </div>
-
-                        {/* クーポンコードのバッジ */}
-                        <div
-                          style={{
-                            padding: "4px 12px",
-                            backgroundColor: coupon.color || "#999",
-                            color: "#fff",
-                            borderRadius: "var(--radius-sm)",
-                            fontSize: "16px",
-                            fontWeight: "bold",
-                            fontFamily: "monospace",
-                            letterSpacing: "2px",
-                          }}
-                        >
-                          {coupon.code || "----"}
-                        </div>
-                      </div>
-
-                      {/* クーポンの説明文 */}
-                      <div
-                        style={{
-                          fontSize: "13px",
-                          color: "var(--color-text-secondary)",
-                          marginBottom: "4px",
-                          paddingLeft: "34px",
-                        }}
-                      >
-                        {coupon.description || "説明はありません"}
-                      </div>
-
-                      {/* 利用条件 */}
-                      <div
-                        style={{
-                          fontSize: "12px",
-                          color: "var(--color-text-muted)",
-                          paddingLeft: "34px",
-                        }}
-                      >
-                        ⚠️ {coupon.condition || "条件なし"}
-                      </div>
-                    </div>
-                  );
-                })
-              ) : (
-                // クーポンがない場合（フォールバック）
-                <p style={{ textAlign: "center", color: "var(--color-text-muted)" }}>
-                  現在利用可能なクーポンはありません。
-                </p>
-              )}
-            </div>
-
-            {/* ポップアップのフッター */}
-            <div
-              style={{
-                padding: "12px 20px",
-                borderTop: "1px solid var(--color-border-light)",
-                textAlign: "center",
-              }}
-            >
-              {/* btn-secondaryクラスを使ってモダンな閉じるボタンにする */}
-              <button
-                onClick={() => setShowCouponPopup(false)}
-                className="btn-secondary"
-                style={{
-                  padding: "10px 40px",
-                }}
-              >
-                閉じる
-              </button>
-            </div>
-          </div>
-        </>
-      )}
+      {showCouponPopup && <CouponPopup onClose={() => setShowCouponPopup(false)} />}
     </div>
   );
 };
 
-// コンポーネントをエクスポートする
 export default ProductList;
