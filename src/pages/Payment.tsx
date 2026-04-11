@@ -1,10 +1,9 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useCart } from "../context/CartContext";
-import { AppliedCoupon } from "../data/coupons";
-import { getPaymentFee } from "../data/paymentMethods";
-import { getCouponDiscount, getComboDiscount, getComboDiscountLabel, getGrandTotal } from "../domain/services";
+import type { AppliedCoupon } from "../domain/models";
 import { createOrderData } from "../domain/services";
+import { useCartSummary } from "../application/hooks/useCartSummary";
 import LunchtimeSlotBanner from "../components/LunchtimeSlotBanner";
 import PaymentMethodSelector from "../components/PaymentMethodSelector";
 import CouponForm from "../components/CouponForm";
@@ -12,18 +11,16 @@ import OrderSummary from "../components/OrderSummary";
 
 const Payment: React.FC = () => {
   const navigate = useNavigate();
-  const { cartItems, getTotalPrice, clearCart } = useCart();
+  const { clearCart } = useCart();
 
   const [selectedPayment, setSelectedPayment] = useState("");
   const [isOrderCompleted, setIsOrderCompleted] = useState(false);
   const [appliedCoupons, setAppliedCoupons] = useState<AppliedCoupon[]>([]);
 
-  const subtotal = getTotalPrice() || 0;
-  const fee = getPaymentFee(selectedPayment);
-  const comboDiscount = getComboDiscount(cartItems);
-  const comboLabel = getComboDiscountLabel(cartItems);
-  const couponDiscountAmount = getCouponDiscount(appliedCoupons, subtotal, fee);
-  const grandTotal = getGrandTotal(subtotal, fee, couponDiscountAmount, comboDiscount);
+  const {
+    cartItems, subtotal, fee, comboDiscount, comboLabel,
+    couponDiscount: couponDiscountAmount, grandTotal,
+  } = useCartSummary(selectedPayment, appliedCoupons);
 
   const handleConfirmOrder = () => {
     if (!cartItems || cartItems.length === 0) {
