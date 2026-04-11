@@ -2,8 +2,9 @@ import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useCart } from "../context/CartContext";
 import { AppliedCoupon } from "../data/coupons";
-import { findPaymentMethod, getPaymentFee } from "../data/paymentMethods";
-import { getCouponDiscount, getComboDiscount, getComboDiscountLabel, getGrandTotal } from "../utils/discount";
+import { getPaymentFee } from "../data/paymentMethods";
+import { getCouponDiscount, getComboDiscount, getComboDiscountLabel, getGrandTotal } from "../domain/services";
+import { createOrderData } from "../domain/services";
 import LunchtimeSlotBanner from "../components/LunchtimeSlotBanner";
 import PaymentMethodSelector from "../components/PaymentMethodSelector";
 import CouponForm from "../components/CouponForm";
@@ -51,31 +52,7 @@ const Payment: React.FC = () => {
 
     if (!window.confirm(confirmMessage)) return;
 
-    const now = new Date();
-    const year = now.getFullYear();
-    const month = String(now.getMonth() + 1).padStart(2, "0");
-    const day = String(now.getDate()).padStart(2, "0");
-    const randomNum = Math.floor(Math.random() * 900000) + 100000;
-    const orderNumber = `ORD-${year}${month}${day}-${randomNum}`;
-
-    const hours = String(now.getHours()).padStart(2, "0");
-    const minutes = String(now.getMinutes()).padStart(2, "0");
-    const seconds = String(now.getSeconds()).padStart(2, "0");
-    const orderDate = `${year}/${month}/${day} ${hours}:${minutes}:${seconds}`;
-
-    const orderData = {
-      orderNumber,
-      orderDate,
-      items: cartItems.map((item) => ({
-        name: item.product?.name || "名称未設定",
-        price: item.product?.price || 0,
-        quantity: item.quantity || 0,
-        image: item.product?.image || "",
-      })),
-      totalPrice: subtotal,
-      paymentMethodId: selectedPayment,
-      paymentMethodName: findPaymentMethod(selectedPayment)?.name ?? "不明",
-    };
+    const orderData = createOrderData(cartItems, subtotal, selectedPayment);
 
     clearCart();
     setIsOrderCompleted(true);
