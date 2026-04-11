@@ -18,7 +18,7 @@ const ProductDetail: React.FC = () => {
   const navigate = useNavigate();
 
   // カートの操作用フック
-  const { addToCart, getTotalCount } = useCart();
+  const { addToCart, totalCount } = useCart();
 
   // 数量を管理するstate
   // 初期値は1個
@@ -155,7 +155,7 @@ const ProductDetail: React.FC = () => {
             fontSize: "16px",
           }}
         >
-          🛒 カートを見る（{getTotalCount()}点）
+          🛒 カートを見る（{totalCount}点）
         </button>
       </div>
 

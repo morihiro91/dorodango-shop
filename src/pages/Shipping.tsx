@@ -16,10 +16,7 @@ type ShippingInfo = {
 
 const Shipping: React.FC = () => {
   const navigate = useNavigate();
-  const { cartItems, getTotalPrice } = useCart();
-
-  // 1万円以上でネコポス・宅急便の送料無料
-  const totalPrice = getTotalPrice() || 0;
+  const { cartItems, totalPrice } = useCart();
   const isFreeShippingEligible = totalPrice >= 10000;
 
   const [shippingInfo, setShippingInfo] = useState<ShippingInfo>({

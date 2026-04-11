@@ -7,12 +7,12 @@ export type { CartItem } from "../domain/cart";
 
 type CartContextType = {
   cartItems: CartItem[];
+  totalPrice: number;
+  totalCount: number;
   addToCart: (product: Product) => void;
   removeFromCart: (productId: number) => void;
   updateQuantity: (productId: number, quantity: number) => void;
   clearCart: () => void;
-  getTotalPrice: () => number;
-  getTotalCount: () => number;
 };
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
@@ -22,12 +22,12 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const value: CartContextType = {
     cartItems,
+    totalPrice: Cart.subtotal(cartItems),
+    totalCount: Cart.totalCount(cartItems),
     addToCart: (product) => setCartItems((prev) => Cart.addItem(prev, product)),
     removeFromCart: (id) => setCartItems((prev) => Cart.removeItem(prev, id)),
     updateQuantity: (id, qty) => setCartItems((prev) => Cart.updateItemQuantity(prev, id, qty)),
     clearCart: () => setCartItems([]),
-    getTotalPrice: () => Cart.subtotal(cartItems),
-    getTotalCount: () => Cart.totalCount(cartItems),
   };
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;

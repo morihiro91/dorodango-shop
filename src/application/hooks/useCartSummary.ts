@@ -14,9 +14,9 @@ export const useCartSummary = (
   selectedPayment: string,
   appliedCoupons: AppliedCoupon[]
 ) => {
-  const { cartItems, getTotalPrice } = useCart();
+  const { cartItems, totalPrice } = useCart();
 
-  const sub = getTotalPrice();
+  const sub = totalPrice;
   const fee = getPaymentFee(selectedPayment);
   const combo = calcComboDiscount(cartItems, comboDeals);
   const comboLabel = comboDiscountLabel(cartItems, comboDeals);

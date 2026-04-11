@@ -21,7 +21,7 @@ const Navbar: React.FC = () => {
   const navigate = useNavigate();
 
   // カートの情報を取得する
-  const { getTotalCount } = useCart();
+  const { totalCount } = useCart();
 
   // トップページに戻るハンドラー
   const handleGoToTop = () => {
@@ -48,14 +48,9 @@ const Navbar: React.FC = () => {
           onClick={handleGoToCart}
         >
           カート
-          {(() => {
-            const count = getTotalCount();
-            return count > 0 ? (
-              <span className="cart-badge">
-                {count}
-              </span>
-            ) : null;
-          })()}
+          {totalCount > 0 && (
+            <span className="cart-badge">{totalCount}</span>
+          )}
         </button>
       </div>
     </nav>

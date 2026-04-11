@@ -6,7 +6,7 @@ import comboDeals from "../data/comboDeals";
 import { calcComboDiscount, comboDiscountLabel, findComboRecommendation } from "../domain/discount";
 
 const Cart: React.FC = () => {
-  const { cartItems, removeFromCart, updateQuantity, getTotalPrice, addToCart } = useCart();
+  const { cartItems, totalPrice, removeFromCart, updateQuantity, addToCart } = useCart();
   const navigate = useNavigate();
 
   const comboDiscount = calcComboDiscount(cartItems, comboDeals);
@@ -210,7 +210,7 @@ const Cart: React.FC = () => {
           >
             <div style={{ display: "flex", justifyContent: "space-between", padding: "5px 0", fontSize: "16px" }}>
               <span>商品小計</span>
-              <span>¥{getTotalPrice().toLocaleString()}</span>
+              <span>¥{totalPrice.toLocaleString()}</span>
             </div>
 
             {comboDiscount > 0 && (
@@ -241,7 +241,7 @@ const Cart: React.FC = () => {
               }}
             >
               <span>合計金額</span>
-              <span>¥{Math.max(0, getTotalPrice() - comboDiscount).toLocaleString()}</span>
+              <span>¥{Math.max(0, totalPrice - comboDiscount).toLocaleString()}</span>
             </div>
           </div>
 
