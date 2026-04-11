@@ -169,15 +169,11 @@ const Shipping: React.FC = () => {
             style={{ maxWidth: "250px" }}
           >
             <option value="">選択してください</option>
-            {prefectures && prefectures.length > 0 ? (
-              prefectures.map((pref) => (
-                <option key={pref} value={pref}>
-                  {pref}
-                </option>
-              ))
-            ) : (
-              <option value="">選択肢がありません</option>
-            )}
+            {prefectures.map((pref) => (
+              <option key={pref} value={pref}>
+                {pref}
+              </option>
+            ))}
           </select>
           {errors.prefecture && <p className="form-error">{errors.prefecture}</p>}
         </div>
@@ -315,12 +311,12 @@ const Shipping: React.FC = () => {
                   </div>
 
                   <span style={{ fontSize: "24px", flexShrink: 0 }}>
-                    {method.icon || "📦"}
+                    {method.icon}
                   </span>
 
                   <div style={{ flex: 1 }}>
                     <div style={{ fontWeight: "bold", fontSize: "16px" }}>
-                      {method.name || "不明な配送方法"}
+                      {method.name}
                       {isFreeShipping && (
                         <span
                           style={{
@@ -339,11 +335,11 @@ const Shipping: React.FC = () => {
                     </div>
 
                     <div style={{ color: "var(--color-text-secondary)", fontSize: "13px", marginTop: "3px" }}>
-                      {method.description || ""}
+                      {method.description}
                     </div>
 
                     <div style={{ color: "var(--color-text-muted)", fontSize: "12px", marginTop: "2px" }}>
-                      お届け目安: {method.deliveryDays || "不明"}
+                      お届け目安: {method.deliveryDays}
                     </div>
                   </div>
 
@@ -363,9 +359,7 @@ const Shipping: React.FC = () => {
                           textDecoration: "line-through",
                         }}
                       >
-                        ¥{method.price !== undefined && method.price !== null
-                          ? method.price.toLocaleString()
-                          : "---"}
+                        ¥{method.price.toLocaleString()}
                       </div>
                       <div style={{ fontSize: "16px", color: "var(--color-success)" }}>
                         無料
