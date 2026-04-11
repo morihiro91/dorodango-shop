@@ -4,7 +4,8 @@ import products from "../data/products";
 import { useCart } from "../context/CartContext";
 import { useViewerCounts } from "../application/hooks/useViewerCounts";
 import { useProductSearch } from "../application/hooks/useProductSearch";
-import { getComboRecommendation } from "../domain/services";
+import comboDeals from "../data/comboDeals";
+import { getComboRecommendation } from "../domain/discount";
 import CouponPopup from "../components/CouponPopup";
 import ViewerBadge from "../components/ViewerBadge";
 
@@ -22,7 +23,7 @@ const ProductList: React.FC = () => {
     addToCart(product);
 
     const updatedCart = [...cartItems, { product, quantity: 1 }];
-    const recommendation = getComboRecommendation(updatedCart);
+    const recommendation = getComboRecommendation(updatedCart, comboDeals);
     const comboMessage =
       recommendation && recommendation.recommendProductId !== productId
         ? `\n\n💡 ${products.find((p) => p.id === recommendation.recommendProductId)?.name}も一緒に購入するとセット割引で500円引き！`

@@ -1,7 +1,8 @@
 import React, { useState } from "react";
-import { AppliedCoupon } from "../data/coupons";
-import { CartItem } from "../context/CartContext";
-import { validateCoupon } from "../utils/couponValidation";
+import type { CartItem } from "../domain/cart";
+import type { AppliedCoupon } from "../domain/discount";
+import { validateCoupon } from "../domain/discount";
+import { findCouponByCode } from "../data/coupons";
 
 type Props = {
   cartItems: CartItem[];
@@ -30,7 +31,7 @@ const CouponForm: React.FC<Props> = ({
       return;
     }
 
-    const result = validateCoupon(trimmedCode, cartItems, appliedCoupons);
+    const result = validateCoupon(trimmedCode, cartItems, appliedCoupons, findCouponByCode);
     if (!result.ok) {
       setError(result.error);
       setSuccess("");

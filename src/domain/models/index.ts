@@ -1,10 +1,12 @@
-export type { Product } from "./Product";
-export type { CartItem } from "./CartItem";
+// 後方互換: 新しいドメイン構造への re-export
+export type { Product } from "../product";
+export type { CartItem } from "../cart";
 export type {
   CouponType,
   CouponDefinition,
   AppliedCoupon,
-} from "./Coupon";
-export type { ComboProduct, ComboDeal } from "./ComboDeal";
-export type { PaymentMethod } from "./PaymentMethod";
-export type { OrderItem, OrderData } from "./Order";
+  ComboProduct,
+  ComboDeal,
+} from "../discount";
+export type { PaymentMethod } from "../payment";
+export type { OrderItem, OrderData } from "../order";

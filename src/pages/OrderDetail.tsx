@@ -1,6 +1,6 @@
 import React from "react";
 import { useNavigate, useLocation } from "react-router-dom";
-import type { OrderData } from "../domain/models";
+import type { OrderData } from "../domain/order";
 
 // 注文明細ページのコンポーネント
 const OrderDetail: React.FC = () => {

@@ -1,12 +1,14 @@
 import { useCart } from "../../context/CartContext";
 import { getPaymentFee } from "../../data/paymentMethods";
-import type { AppliedCoupon } from "../../domain/models";
+import { findCouponByCode } from "../../data/coupons";
+import comboDeals from "../../data/comboDeals";
+import type { AppliedCoupon } from "../../domain/discount";
 import {
   getComboDiscount,
   getComboDiscountLabel,
   getCouponDiscount,
   getGrandTotal,
-} from "../../domain/services";
+} from "../../domain/discount";
 
 export const useCartSummary = (
   selectedPayment: string,
@@ -16,9 +18,9 @@ export const useCartSummary = (
 
   const subtotal = getTotalPrice();
   const fee = getPaymentFee(selectedPayment);
-  const comboDiscount = getComboDiscount(cartItems);
-  const comboLabel = getComboDiscountLabel(cartItems);
-  const couponDiscount = getCouponDiscount(appliedCoupons, subtotal, fee);
+  const comboDiscount = getComboDiscount(cartItems, comboDeals);
+  const comboLabel = getComboDiscountLabel(cartItems, comboDeals);
+  const couponDiscount = getCouponDiscount(appliedCoupons, subtotal, fee, findCouponByCode);
   const grandTotal = getGrandTotal(subtotal, fee, couponDiscount, comboDiscount);
 
   return {
