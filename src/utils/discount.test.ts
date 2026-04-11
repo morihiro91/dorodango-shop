@@ -1,13 +1,12 @@
-import { CartItem } from "../context/CartContext";
-import { AppliedCoupon } from "../data/coupons";
+import type { CartItem, AppliedCoupon } from "../domain/models";
 import {
   getComboDiscount,
   getComboRecommendation,
   validateCoupon,
   getCouponDiscount,
   getGrandTotal,
-  CouponValidationResult,
-} from "./discount";
+} from "../domain/services";
+import type { CouponValidationResult } from "../domain/services";
 
 // --- ヘルパー ---
 
