@@ -1,5 +1,8 @@
 import React, { useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
+import * as M from "../domain/money";
+import * as Q from "../domain/quantity";
+import { quantity } from "../domain/quantity";
 import { useCart } from "../context/CartContext";
 import { useProducts } from "../application/hooks/useProducts";
 
@@ -8,7 +11,7 @@ const ProductDetail: React.FC = () => {
   const navigate = useNavigate();
   const { addToCart, totalCount } = useCart();
   const { findById } = useProducts();
-  const [quantity, setQuantity] = useState(1);
+  const [qty, setQty] = useState(quantity(1));
 
   const productId = id ? parseInt(id, 10) || 0 : 0;
   const product = findById(productId);
@@ -31,10 +34,10 @@ const ProductDetail: React.FC = () => {
   }
 
   const handleAddToCart = () => {
-    for (let i = 0; i < quantity; i++) {
+    for (let i = 0; i < qty.value; i++) {
       addToCart(product);
     }
-    alert(`${product.name} を${quantity}個カートに追加しました！`);
+    alert(`${product.name} を${qty.value}個カートに追加しました！`);
   };
 
   return (
@@ -75,7 +78,7 @@ const ProductDetail: React.FC = () => {
           </h2>
 
           <p style={{ fontSize: "28px", fontWeight: "bold", color: "var(--color-primary)", marginBottom: "5px" }}>
-            ¥{product.price.toLocaleString()}
+            {M.format(product.price)}
           </p>
           <p style={{ fontSize: "13px", color: "var(--color-text-muted)", marginTop: "0", marginBottom: "20px" }}>
             （税込）
@@ -103,26 +106,26 @@ const ProductDetail: React.FC = () => {
             <label className="form-label">数量</label>
             <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
               <button
-                onClick={() => quantity > 1 && setQuantity(quantity - 1)}
+                onClick={() => { const next = Q.decrement(qty); if (next) setQty(next); }}
                 style={{
                   width: "40px",
                   height: "40px",
                   fontSize: "20px",
-                  cursor: quantity <= 1 ? "not-allowed" : "pointer",
+                  cursor: !Q.canDecrement(qty) ? "not-allowed" : "pointer",
                   border: "none",
                   borderRadius: "var(--radius-md)",
                   backgroundColor: "var(--color-primary-bg)",
-                  color: quantity <= 1 ? "var(--color-text-muted)" : "var(--color-primary)",
+                  color: !Q.canDecrement(qty) ? "var(--color-text-muted)" : "var(--color-primary)",
                   fontWeight: "bold",
                 }}
               >
                 -
               </button>
               <span style={{ fontSize: "20px", minWidth: "40px", textAlign: "center", fontWeight: "bold" }}>
-                {quantity}
+                {qty.value}
               </span>
               <button
-                onClick={() => quantity < 99 && setQuantity(quantity + 1)}
+                onClick={() => { const next = Q.increment(qty); if (next) setQty(next); }}
                 style={{
                   width: "40px",
                   height: "40px",
@@ -151,7 +154,7 @@ const ProductDetail: React.FC = () => {
           >
             <span style={{ fontSize: "14px", color: "var(--color-text-secondary)" }}>小計: </span>
             <span style={{ fontSize: "20px", fontWeight: "bold" }}>
-              ¥{(product.price * quantity).toLocaleString()}
+              {M.format(M.multiply(product.price, qty.value))}
             </span>
           </div>
 

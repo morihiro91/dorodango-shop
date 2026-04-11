@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import * as M from "../domain/money";
 import { useProducts } from "../application/hooks/useProducts";
 import { useViewerCounts } from "../application/hooks/useViewerCounts";
 import { useProductSearch } from "../application/hooks/useProductSearch";
@@ -139,7 +140,7 @@ const ProductList: React.FC = () => {
               </p>
 
               <p style={{ fontSize: "20px", fontWeight: "bold", color: "var(--color-primary)" }}>
-                ¥{product.price.toLocaleString()}
+                {M.format(product.price)}
               </p>
 
               <button

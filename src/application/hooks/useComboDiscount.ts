@@ -5,10 +5,10 @@ import type { Product } from "../../domain/types";
 import type { ComboRecommendation } from "../../domain/discount";
 
 export const useComboDiscount = () => {
-  const { cartItems } = useCart();
+  const { cart } = useCart();
   const deals = comboDealRepository.findAll();
 
-  const recommendation: ComboRecommendation | null = findComboRecommendation(cartItems, deals);
+  const recommendation: ComboRecommendation | null = findComboRecommendation(cart, deals);
   const recommendProduct: Product | undefined = recommendation
     ? productRepository.findById(recommendation.recommendProductId)
     : undefined;

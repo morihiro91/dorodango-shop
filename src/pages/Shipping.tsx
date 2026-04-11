@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import * as M from "../domain/money";
 import { useCart } from "../context/CartContext";
 import shippingMethods from "../data/shippingMethods";
 
@@ -16,8 +17,8 @@ type ShippingInfo = {
 
 const Shipping: React.FC = () => {
   const navigate = useNavigate();
-  const { cartItems, totalPrice } = useCart();
-  const isFreeShippingEligible = totalPrice >= 10000;
+  const { cart, totalPrice } = useCart();
+  const isFreeShippingEligible = totalPrice.amount >= 10000;
 
   const [shippingInfo, setShippingInfo] = useState<ShippingInfo>({
     lastName: "山田",
@@ -68,7 +69,7 @@ const Shipping: React.FC = () => {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!cartItems || cartItems.length === 0) {
+    if (!cart || cart.items.length === 0) {
       alert("カートに商品が入っていません。");
       navigate("/");
       return;
@@ -256,7 +257,7 @@ const Shipping: React.FC = () => {
                 color: "var(--color-success)",
               }}
             >
-              ご購入金額が¥{totalPrice.toLocaleString()}のため、ネコポス・宅急便の送料が無料になります！
+              ご購入金額が{M.format(totalPrice)}のため、ネコポス・宅急便の送料が無料になります！
             </div>
           )}
 
@@ -358,7 +359,7 @@ const Shipping: React.FC = () => {
                           textDecoration: "line-through",
                         }}
                       >
-                        ¥{method.price.toLocaleString()}
+                        {M.format(method.price)}
                       </div>
                       <div style={{ fontSize: "16px", color: "var(--color-success)" }}>
                         無料
@@ -374,8 +375,8 @@ const Shipping: React.FC = () => {
                         flexShrink: 0,
                       }}
                     >
-                      ¥{method.price !== undefined && method.price !== null
-                        ? method.price.toLocaleString()
+                      {method.price !== undefined && method.price !== null
+                        ? M.format(method.price)
                         : "---"}
                     </div>
                   )}

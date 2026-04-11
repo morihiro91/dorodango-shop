@@ -1,21 +1,23 @@
 import React from "react";
-import type { CartItem } from "../domain/cart";
-import type { AppliedCoupon } from "../domain/discount";
+import type { Cart } from "../domain/cart";
+import type { Money } from "../domain/money";
+import * as M from "../domain/money";
+import type { AppliedCoupons } from "../domain/discount";
 
 type Props = {
-  cartItems: CartItem[];
-  subtotal: number;
-  fee: number;
+  cart: Cart;
+  subtotal: Money;
+  fee: Money;
   selectedPayment: string;
-  couponDiscount: number;
-  comboDiscount: number;
+  couponDiscount: Money;
+  comboDiscount: Money;
   comboDiscountLabel: string | null;
-  grandTotal: number;
-  appliedCoupons: AppliedCoupon[];
+  grandTotal: Money;
+  appliedCoupons: AppliedCoupons;
 };
 
 const OrderSummary: React.FC<Props> = ({
-  cartItems,
+  cart,
   subtotal,
   fee,
   selectedPayment,
@@ -35,8 +37,8 @@ const OrderSummary: React.FC<Props> = ({
   >
     <h3 style={{ marginTop: 0 }}>ご注文内容</h3>
 
-    {cartItems.length > 0 ? (
-      cartItems.map((item) => (
+    {cart.items.length > 0 ? (
+      cart.items.map((item) => (
         <div
           key={item.product.id}
           style={{
@@ -46,8 +48,8 @@ const OrderSummary: React.FC<Props> = ({
             borderBottom: "1px solid var(--color-border-light)",
           }}
         >
-          <span>{item.product.name} × {item.quantity}</span>
-          <span>¥{(item.product.price * item.quantity).toLocaleString()}</span>
+          <span>{item.product.name} × {item.quantity.value}</span>
+          <span>{M.format(M.multiply(item.product.price, item.quantity.value))}</span>
         </div>
       ))
     ) : (
@@ -64,7 +66,7 @@ const OrderSummary: React.FC<Props> = ({
       }}
     >
       <span>商品小計</span>
-      <span>¥{subtotal.toLocaleString()}</span>
+      <span>{M.format(subtotal)}</span>
     </div>
 
     <div
@@ -72,20 +74,20 @@ const OrderSummary: React.FC<Props> = ({
         display: "flex",
         justifyContent: "space-between",
         padding: "5px 0",
-        color: fee > 0 ? "var(--color-error)" : "var(--color-text-secondary)",
+        color: M.isPositive(fee) ? "var(--color-error)" : "var(--color-text-secondary)",
       }}
     >
       <span>決済手数料</span>
       <span>
         {!selectedPayment
           ? "-"
-          : fee > 0
-            ? <span style={{ color: "var(--color-error)" }}>¥{fee.toLocaleString()}</span>
+          : M.isPositive(fee)
+            ? <span style={{ color: "var(--color-error)" }}>{M.format(fee)}</span>
             : <span style={{ color: "var(--color-success)" }}>¥0（無料）</span>}
       </span>
     </div>
 
-    {appliedCoupons.length > 0 && couponDiscount > 0 && (
+    {appliedCoupons.items.length > 0 && M.isPositive(couponDiscount) && (
       <div
         style={{
           display: "flex",
@@ -95,12 +97,12 @@ const OrderSummary: React.FC<Props> = ({
           fontWeight: "bold",
         }}
       >
-        <span>クーポン割引（{appliedCoupons.map((c) => c.label).join("、")}）</span>
-        <span>-¥{couponDiscount.toLocaleString()}</span>
+        <span>クーポン割引（{appliedCoupons.items.map((c) => c.label).join("、")}）</span>
+        <span>-{M.format(couponDiscount)}</span>
       </div>
     )}
 
-    {comboDiscount > 0 && (
+    {M.isPositive(comboDiscount) && (
       <div
         style={{
           display: "flex",
@@ -111,7 +113,7 @@ const OrderSummary: React.FC<Props> = ({
         }}
       >
         <span>{comboDiscountLabel}</span>
-        <span>-¥{comboDiscount.toLocaleString()}</span>
+        <span>-{M.format(comboDiscount)}</span>
       </div>
     )}
 
@@ -127,7 +129,7 @@ const OrderSummary: React.FC<Props> = ({
       }}
     >
       <span>合計（税込）</span>
-      <span>¥{grandTotal.toLocaleString()}</span>
+      <span>{M.format(grandTotal)}</span>
     </div>
   </div>
 );

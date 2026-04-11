@@ -1,9 +1,9 @@
-// 振る舞いを持たない単純なデータ型
+import type { Money } from "./money";
 
 export type Product = {
   id: number;
   name: string;
-  price: number;
+  price: Money;
   image: string;
   description: string;
 };
@@ -13,5 +13,5 @@ export type PaymentMethod = {
   name: string;
   description: string;
   icon: string;
-  fee: number;
+  fee: Money;
 };

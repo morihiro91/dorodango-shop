@@ -1,8 +1,9 @@
-import type { CartItem } from "./cart";
+import type { Cart } from "./cart";
+import type { Money } from "./money";
 
 export type OrderItem = {
   name: string;
-  price: number;
+  price: Money;
   quantity: number;
   image: string;
 };
@@ -11,7 +12,7 @@ export type OrderData = {
   orderNumber: string;
   orderDate: string;
   items: OrderItem[];
-  totalPrice: number;
+  totalPrice: Money;
   paymentMethodId: string;
   paymentMethodName: string;
 };
@@ -37,17 +38,17 @@ export const formatOrderDate = (date: Date = new Date()): string => {
 };
 
 export const createOrder = (
-  cartItems: CartItem[],
-  subtotal: number,
+  cart: Cart,
+  subtotal: Money,
   paymentMethodId: string,
   paymentMethodName: string
 ): OrderData => ({
   orderNumber: generateOrderNumber(),
   orderDate: formatOrderDate(),
-  items: cartItems.map((item) => ({
+  items: cart.items.map((item) => ({
     name: item.product.name,
     price: item.product.price,
-    quantity: item.quantity,
+    quantity: item.quantity.value,
     image: item.product.image,
   })),
   totalPrice: subtotal,

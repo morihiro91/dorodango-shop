@@ -1,43 +1,47 @@
-import type { AppliedCoupon, CouponDefinition, CouponType, FindCoupon } from "./types";
+import type { Money } from "../money";
+import * as M from "../money";
+import type { CouponDefinition, AppliedCoupons, FindCoupon } from "./types";
 
-// --- Strategy Pattern: クーポン種別ごとの割引計算 ---
-// 新しいクーポン種別を追加する場合はここにエントリを追加するだけでよい（Open/Closed）
-
-type DiscountStrategy = (def: CouponDefinition, subtotal: number, fee: number) => number;
-
-const discountStrategies: Record<CouponType, DiscountStrategy> = {
-  fixed: (def) => def.discountAmount ?? 0,
-  item_fixed: (def) => def.discountAmount ?? 0,
-  target_fixed: (def) => def.discountAmount ?? 0,
-  free: (_, subtotal, fee) => subtotal + fee,
-  percent: (def, subtotal) => Math.floor(subtotal * (def.discountRate ?? 0)),
-  fee_free: (_, _subtotal, fee) => fee,
+// 判別共用体による割引計算: 各種別が必要なフィールドを確実に持つ
+const calcSingleDiscount = (def: CouponDefinition, subtotal: Money, fee: Money): Money => {
+  switch (def.type) {
+    case "fixed":
+    case "item_fixed":
+    case "target_fixed":
+      return def.amount;
+    case "free":
+      return M.add(subtotal, fee);
+    case "percent":
+      return M.percentOf(subtotal, def.rate);
+    case "fee_free":
+      return fee;
+  }
 };
 
-const calcSingleDiscount = (def: CouponDefinition, subtotal: number, fee: number): number =>
-  (discountStrategies[def.type] ?? (() => 0))(def, subtotal, fee);
-
 export const calcCouponDiscount = (
-  applied: AppliedCoupon[],
-  subtotal: number,
-  fee: number,
+  coupons: AppliedCoupons,
+  subtotal: Money,
+  fee: Money,
   findCoupon: FindCoupon
-): number => {
-  if (applied.length === 0) return 0;
+): Money => {
+  if (coupons.items.length === 0) return M.ZERO;
 
-  let total = 0;
-  for (const coupon of applied) {
+  const ceiling = M.add(subtotal, fee);
+  let total = M.ZERO;
+
+  for (const coupon of coupons.items) {
     const def = findCoupon(coupon.code);
     if (!def) continue;
-    if (def.type === "free") return subtotal + fee;
-    total += calcSingleDiscount(def, subtotal, fee);
+    if (def.type === "free") return ceiling;
+    total = M.add(total, calcSingleDiscount(def, subtotal, fee));
   }
-  return Math.min(total, subtotal + fee);
+
+  return M.min(total, ceiling);
 };
 
 export const grandTotal = (
-  subtotal: number,
-  fee: number,
-  couponDiscount: number,
-  comboDiscount: number
-): number => Math.max(0, subtotal + fee - couponDiscount - comboDiscount);
+  subtotal: Money,
+  fee: Money,
+  couponDiscount: Money,
+  comboDiscount: Money
+): Money => M.subtract(M.add(subtotal, fee), M.add(couponDiscount, comboDiscount));

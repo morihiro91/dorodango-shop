@@ -1,5 +1,6 @@
 import React from "react";
 import { useNavigate, useLocation } from "react-router-dom";
+import * as M from "../domain/money";
 import type { OrderData } from "../domain/order";
 
 const OrderDetail: React.FC = () => {
@@ -108,11 +109,11 @@ const OrderDetail: React.FC = () => {
             <div style={{ flex: 1 }}>
               <div style={{ fontWeight: "bold", marginBottom: "4px" }}>{item.name}</div>
               <div style={{ color: "var(--color-text-muted)", fontSize: "13px" }}>
-                ¥{item.price.toLocaleString()} × {item.quantity}個
+                {M.format(item.price)} × {item.quantity}個
               </div>
             </div>
             <div style={{ fontWeight: "bold", fontSize: "16px", whiteSpace: "nowrap" }}>
-              ¥{(item.price * item.quantity).toLocaleString()}
+              {M.format(M.multiply(item.price, item.quantity))}
             </div>
           </div>
         ))}
@@ -128,7 +129,7 @@ const OrderDetail: React.FC = () => {
         >
           <span style={{ fontWeight: "bold", fontSize: "18px" }}>合計金額</span>
           <span style={{ fontWeight: "bold", fontSize: "22px", color: "var(--color-primary)" }}>
-            ¥{orderData.totalPrice.toLocaleString()}
+            {M.format(orderData.totalPrice)}
           </span>
         </div>
       </div>

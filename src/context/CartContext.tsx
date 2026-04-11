@@ -1,13 +1,15 @@
 import React, { createContext, useState, useContext } from "react";
 import type { Product } from "../domain/types";
-import type { CartItem } from "../domain/cart";
-import * as Cart from "../domain/cart";
+import type { Cart } from "../domain/cart";
+import type { Money } from "../domain/money";
+import * as CartDomain from "../domain/cart";
 
+export type { Cart } from "../domain/cart";
 export type { CartItem } from "../domain/cart";
 
 type CartContextType = {
-  cartItems: CartItem[];
-  totalPrice: number;
+  cart: Cart;
+  totalPrice: Money;
   totalCount: number;
   addToCart: (product: Product) => void;
   removeFromCart: (productId: number) => void;
@@ -18,16 +20,16 @@ type CartContextType = {
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
 export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [cartItems, setCartItems] = useState<CartItem[]>([]);
+  const [cart, setCart] = useState<Cart>(CartDomain.empty);
 
   const value: CartContextType = {
-    cartItems,
-    totalPrice: Cart.subtotal(cartItems),
-    totalCount: Cart.totalCount(cartItems),
-    addToCart: (product) => setCartItems((prev) => Cart.addItem(prev, product)),
-    removeFromCart: (id) => setCartItems((prev) => Cart.removeItem(prev, id)),
-    updateQuantity: (id, qty) => setCartItems((prev) => Cart.updateItemQuantity(prev, id, qty)),
-    clearCart: () => setCartItems([]),
+    cart,
+    totalPrice: CartDomain.subtotal(cart),
+    totalCount: CartDomain.totalCount(cart),
+    addToCart: (product) => setCart((prev) => CartDomain.addItem(prev, product)),
+    removeFromCart: (id) => setCart((prev) => CartDomain.removeItem(prev, id)),
+    updateQuantity: (id, qty) => setCart((prev) => CartDomain.updateQuantity(prev, id, qty)),
+    clearCart: () => setCart(CartDomain.empty),
   };
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;

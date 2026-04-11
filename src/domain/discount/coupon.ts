@@ -1,29 +1,36 @@
-import type { CartItem } from "../cart";
-import type { AppliedCoupon, CouponDefinition, CouponValidationResult, FindCoupon } from "./types";
+import type { Cart } from "../cart";
+import * as M from "../money";
+import type {
+  AppliedCoupons,
+  CouponDefinition,
+  CouponValidationResult,
+  FindCoupon,
+} from "./types";
+import { countByCode, hasCode } from "./types";
 
-const getTargetProductTotal = (items: CartItem[], productIds: number[]): number =>
-  items
+const getTargetProductTotal = (cart: Cart, productIds: number[]) =>
+  cart.items
     .filter((item) => productIds.includes(item.product.id))
-    .reduce((sum, item) => sum + item.product.price * item.quantity, 0);
+    .reduce((sum, item) => M.add(sum, M.multiply(item.product.price, item.quantity.value)), M.ZERO);
 
 type ValidationRule = (
   def: CouponDefinition,
-  items: CartItem[],
-  applied: AppliedCoupon[],
+  cart: Cart,
+  applied: AppliedCoupons,
   findCoupon: FindCoupon,
   now: Date
 ) => string | null;
 
-const checkDuplicate: ValidationRule = (def, _items, applied) => {
-  if (!def.maxUsesPerItem && applied.some((c) => c.code === def.code)) {
+const checkDuplicate: ValidationRule = (def, _cart, applied) => {
+  if (def.type !== "item_fixed" && hasCode(applied, def.code)) {
     return "このクーポンはすでに適用されています。";
   }
   return null;
 };
 
-const checkExclusiveGroup: ValidationRule = (def, _items, applied, findCoupon) => {
+const checkExclusiveGroup: ValidationRule = (def, _cart, applied, findCoupon) => {
   if (!def.exclusiveGroup) return null;
-  const conflicting = applied.find((c) => {
+  const conflicting = applied.items.find((c) => {
     if (c.code === def.code) return false;
     return findCoupon(c.code)?.exclusiveGroup === def.exclusiveGroup;
   });
@@ -32,41 +39,38 @@ const checkExclusiveGroup: ValidationRule = (def, _items, applied, findCoupon) =
     : null;
 };
 
-const checkPerItemLimit: ValidationRule = (def, items, applied) => {
-  if (!def.maxUsesPerItem || !def.requiresProductId) return null;
+const checkPerItemLimit: ValidationRule = (def, cart, applied) => {
+  if (def.type !== "item_fixed") return null;
 
-  const label = def.requiresProductLabel ?? `商品ID:${def.requiresProductId}`;
-  const target = items.find((item) => item.product.id === def.requiresProductId);
-
+  const target = cart.items.find((item) => item.product.id === def.targetProductId);
   if (!target) {
-    return `カートに${label}が入っていないため、このクーポンは使えません。`;
+    return `カートに${def.targetProductLabel}が入っていないため、このクーポンは使えません。`;
   }
 
-  const usedCount = applied.filter((c) => c.code === def.code).length;
-  const maxUses = target.quantity * def.maxUsesPerItem;
-
+  const usedCount = countByCode(applied, def.code);
+  const maxUses = target.quantity.value * def.maxUsesPerItem;
   if (usedCount >= maxUses) {
-    return `${label}1つにつき${def.maxUsesPerItem}枚までです。（現在${target.quantity}個に対して${usedCount}枚適用済み）`;
+    return `${def.targetProductLabel}1つにつき${def.maxUsesPerItem}枚までです。（現在${target.quantity.value}個に対して${usedCount}枚適用済み）`;
   }
   return null;
 };
 
-const checkTargetMinimum: ValidationRule = (def, items) => {
-  if (!def.targetProductIds || !def.minimumTargetTotal) return null;
+const checkTargetMinimum: ValidationRule = (def, cart) => {
+  if (def.type !== "target_fixed") return null;
 
-  const total = getTargetProductTotal(items, def.targetProductIds);
-  if (total === 0) {
+  const total = getTargetProductTotal(cart, def.targetProductIds);
+  if (!M.isPositive(total)) {
     return `対象商品（${def.targetProductLabels}）がカートに入っていません。`;
   }
-  if (total < def.minimumTargetTotal) {
-    const remaining = def.minimumTargetTotal - total;
-    return `対象商品の合計が¥${total.toLocaleString()}です。¥${def.minimumTargetTotal.toLocaleString()}以上でご利用いただけます。（あと¥${remaining.toLocaleString()}）`;
+  if (total.amount < def.minimumTargetTotal.amount) {
+    const remaining = M.subtract(def.minimumTargetTotal, total);
+    return `対象商品の合計が${M.format(total)}です。${M.format(def.minimumTargetTotal)}以上でご利用いただけます。（あと${M.format(remaining)}）`;
   }
   return null;
 };
 
-const checkTimeRestriction: ValidationRule = (def, _items, _applied, _find, now) => {
-  if (!def.timeRestriction) return null;
+const checkTimeRestriction: ValidationRule = (def, _cart, _applied, _find, now) => {
+  if (def.type !== "fee_free") return null;
   const { startHour, endHour, label } = def.timeRestriction;
   const hour = now.getHours();
   if (hour < startHour || hour >= endHour) {
@@ -86,8 +90,8 @@ const validationRules: ValidationRule[] = [
 
 export const validateCoupon = (
   code: string,
-  items: CartItem[],
-  applied: AppliedCoupon[],
+  cart: Cart,
+  applied: AppliedCoupons,
   findCoupon: FindCoupon,
   now: Date = new Date()
 ): CouponValidationResult => {
@@ -95,7 +99,7 @@ export const validateCoupon = (
   if (!def) return { ok: false, error: "無効なクーポンコードです。" };
 
   for (const rule of validationRules) {
-    const error = rule(def, items, applied, findCoupon, now);
+    const error = rule(def, cart, applied, findCoupon, now);
     if (error) return { ok: false, error };
   }
 

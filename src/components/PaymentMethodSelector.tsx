@@ -1,4 +1,5 @@
 import React from "react";
+import * as M from "../domain/money";
 import paymentMethods from "../data/paymentMethods";
 
 type Props = {
@@ -41,10 +42,10 @@ const PaymentMethodSelector: React.FC<Props> = ({ selectedId, onSelect }) => (
                 margin: "4px 0 0 0",
                 fontSize: "13px",
                 fontWeight: "bold",
-                color: method.fee > 0 ? "var(--color-text-muted)" : "var(--color-success)",
+                color: M.isPositive(method.fee) ? "var(--color-text-muted)" : "var(--color-success)",
               }}
             >
-              {method.fee > 0 ? `手数料: ¥${method.fee.toLocaleString()}` : "手数料: 無料"}
+              {M.isPositive(method.fee) ? `手数料: ${M.format(method.fee)}` : "手数料: 無料"}
             </p>
           </div>
           <div

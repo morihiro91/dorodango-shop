@@ -1,9 +1,11 @@
 import React, { useState } from "react";
-import type { AppliedCoupon } from "../domain/discount";
+import type { AppliedCoupon, AppliedCoupons } from "../domain/discount";
+import type { Money } from "../domain/money";
+import * as M from "../domain/money";
 
 type Props = {
-  appliedCoupons: AppliedCoupon[];
-  discountAmount: number;
+  appliedCoupons: AppliedCoupons;
+  discountAmount: Money;
   onApply: (code: string) => { ok: true; coupon: AppliedCoupon } | { ok: false; error: string };
   onRemove: (index: number) => void;
 };
@@ -56,9 +58,9 @@ const CouponForm: React.FC<Props> = ({
     >
       <h3 style={{ marginTop: 0, marginBottom: "15px" }}>🎫 クーポンコード</h3>
 
-      {appliedCoupons.length > 0 && (
+      {appliedCoupons.items.length > 0 && (
         <div style={{ marginBottom: "12px" }}>
-          {appliedCoupons.map((coupon, i) => (
+          {appliedCoupons.items.map((coupon, i) => (
             <div
               key={coupon.code + "-" + i}
               style={{
@@ -90,7 +92,7 @@ const CouponForm: React.FC<Props> = ({
             </div>
           ))}
           <div style={{ fontSize: "14px", color: "var(--color-error)", fontWeight: "bold", marginTop: "4px" }}>
-            合計割引: -¥{discountAmount.toLocaleString()}
+            合計割引: -{M.format(discountAmount)}
           </div>
         </div>
       )}
@@ -105,7 +107,7 @@ const CouponForm: React.FC<Props> = ({
               setError("");
               setSuccess("");
             }}
-            placeholder={appliedCoupons.length > 0 ? "別のクーポンコードを追加" : "クーポンコードを入力"}
+            placeholder={appliedCoupons.items.length > 0 ? "別のクーポンコードを追加" : "クーポンコードを入力"}
             className={"input-field" + (error ? " input-field-error" : "")}
             style={{ flex: 1 }}
           />

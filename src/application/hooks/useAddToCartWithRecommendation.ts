@@ -1,6 +1,6 @@
 import { useCart } from "../../context/CartContext";
 import { productRepository, comboDealRepository } from "../../adapters/repositories";
-import * as Cart from "../../domain/cart";
+import * as CartDomain from "../../domain/cart";
 import { findComboRecommendation } from "../../domain/discount";
 import type { Product } from "../../domain/types";
 
@@ -10,13 +10,13 @@ export type AddToCartResult = {
 };
 
 export const useAddToCartWithRecommendation = () => {
-  const { addToCart, cartItems } = useCart();
+  const { cart, addToCart } = useCart();
   const deals = comboDealRepository.findAll();
 
   const addWithRecommendation = (product: Product): AddToCartResult => {
     addToCart(product);
 
-    const updatedCart = Cart.addItem(cartItems, product);
+    const updatedCart = CartDomain.addItem(cart, product);
     const recommendation = findComboRecommendation(updatedCart, deals);
 
     let recommendedProductName: string | undefined;

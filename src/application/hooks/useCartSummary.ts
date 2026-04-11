@@ -1,7 +1,8 @@
 import { useCart } from "../../context/CartContext";
 import { getPaymentFee, findPaymentMethod } from "../../data/paymentMethods";
 import { couponRepository, comboDealRepository } from "../../adapters/repositories";
-import type { AppliedCoupon } from "../../domain/discount";
+import type { Money } from "../../domain/money";
+import type { AppliedCoupons } from "../../domain/discount";
 import {
   calcComboDiscount,
   comboDiscountLabel,
@@ -11,15 +12,15 @@ import {
 
 export const useCartSummary = (
   selectedPayment: string,
-  appliedCoupons: AppliedCoupon[]
+  appliedCoupons: AppliedCoupons
 ) => {
-  const { cartItems, totalPrice } = useCart();
+  const { cart, totalPrice } = useCart();
   const deals = comboDealRepository.findAll();
 
-  const subtotal = totalPrice;
+  const subtotal: Money = totalPrice;
   const fee = getPaymentFee(selectedPayment);
-  const combo = calcComboDiscount(cartItems, deals);
-  const comboLabel = comboDiscountLabel(cartItems, deals);
+  const combo = calcComboDiscount(cart, deals);
+  const comboLabel = comboDiscountLabel(cart, deals);
   const couponDiscount = calcCouponDiscount(
     appliedCoupons, subtotal, fee, couponRepository.findByCode
   );
@@ -27,7 +28,7 @@ export const useCartSummary = (
   const paymentMethodName = findPaymentMethod(selectedPayment)?.name ?? "不明";
 
   return {
-    cartItems,
+    cart,
     subtotal,
     fee,
     comboDiscount: combo,
