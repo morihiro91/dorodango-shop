@@ -2,11 +2,13 @@ import React from "react";
 import { useNavigate } from "react-router-dom";
 import { useCart } from "../context/CartContext";
 import { useComboDiscount } from "../application/hooks/useComboDiscount";
+import { grandTotal } from "../domain/discount";
 
 const Cart: React.FC = () => {
   const { cartItems, totalPrice, removeFromCart, updateQuantity, addToCart } = useCart();
   const navigate = useNavigate();
   const { comboDiscount, comboLabel, recommendation, recommendProduct } = useComboDiscount();
+  const cartTotal = grandTotal(totalPrice, 0, 0, comboDiscount);
 
   const handleIncreaseQuantity = (productId: number, currentQuantity: number) => {
     if (currentQuantity >= 99) {
@@ -229,7 +231,7 @@ const Cart: React.FC = () => {
               }}
             >
               <span>合計金額</span>
-              <span>¥{Math.max(0, totalPrice - comboDiscount).toLocaleString()}</span>
+              <span>¥{cartTotal.toLocaleString()}</span>
             </div>
           </div>
 

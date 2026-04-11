@@ -5,6 +5,7 @@ export type ShippingMethod = {
   price: number;
   deliveryDays: string;
   icon: string;
+  freeShippingEligible: boolean;
 };
 
 const shippingMethods: ShippingMethod[] = [
@@ -15,6 +16,7 @@ const shippingMethods: ShippingMethod[] = [
     price: 385,
     deliveryDays: "1〜2日",
     icon: "🐱",
+    freeShippingEligible: true,
   },
   {
     id: "takkyubin",
@@ -23,6 +25,7 @@ const shippingMethods: ShippingMethod[] = [
     price: 930,
     deliveryDays: "1〜2日",
     icon: "🚚",
+    freeShippingEligible: true,
   },
   {
     id: "takkyubin_compact",
@@ -31,6 +34,7 @@ const shippingMethods: ShippingMethod[] = [
     price: 610,
     deliveryDays: "1〜2日",
     icon: "📦",
+    freeShippingEligible: false,
   },
   {
     id: "yu_packet",
@@ -39,6 +43,7 @@ const shippingMethods: ShippingMethod[] = [
     price: 250,
     deliveryDays: "2〜3日",
     icon: "📮",
+    freeShippingEligible: false,
   },
   {
     id: "yu_pack",
@@ -47,6 +52,7 @@ const shippingMethods: ShippingMethod[] = [
     price: 870,
     deliveryDays: "1〜3日",
     icon: "📫",
+    freeShippingEligible: false,
   },
   {
     id: "click_post",
@@ -55,6 +61,7 @@ const shippingMethods: ShippingMethod[] = [
     price: 185,
     deliveryDays: "2〜4日",
     icon: "✉️",
+    freeShippingEligible: false,
   },
   {
     id: "sagawa_express",
@@ -63,6 +70,7 @@ const shippingMethods: ShippingMethod[] = [
     price: 990,
     deliveryDays: "1〜3日",
     icon: "🏃",
+    freeShippingEligible: false,
   },
 ];
 

@@ -1,5 +1,5 @@
 import React from "react";
-import couponDisplayList from "../data/couponDisplayList";
+import { couponDisplayList } from "../data/coupons";
 
 type Props = {
   onClose: () => void;
@@ -110,7 +110,7 @@ const CouponPopup: React.FC<Props> = ({ onClose }) => (
                     color: coupon.color,
                   }}
                 >
-                  {coupon.name}
+                  {coupon.label}
                 </div>
               </div>
               <div

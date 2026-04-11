@@ -263,8 +263,7 @@ const Shipping: React.FC = () => {
           {shippingMethods.map((method) => {
               const isSelected = selectedShippingMethod === method.id;
               const isFreeShipping =
-                isFreeShippingEligible &&
-                (method.id === "nekopos" || method.id === "takkyubin");
+                isFreeShippingEligible && method.freeShippingEligible;
 
               return (
                 <div
