@@ -1,16 +1,12 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
 import { useCart } from "../context/CartContext";
-import products from "../data/products";
-import comboDeals from "../data/comboDeals";
-import { calcComboDiscount, comboDiscountLabel, findComboRecommendation } from "../domain/discount";
+import { useComboDiscount } from "../application/hooks/useComboDiscount";
 
 const Cart: React.FC = () => {
   const { cartItems, totalPrice, removeFromCart, updateQuantity, addToCart } = useCart();
   const navigate = useNavigate();
-
-  const comboDiscount = calcComboDiscount(cartItems, comboDeals);
-  const comboLabel = comboDiscountLabel(cartItems, comboDeals);
+  const { comboDiscount, comboLabel, recommendation, recommendProduct } = useComboDiscount();
 
   const handleIncreaseQuantity = (productId: number, currentQuantity: number) => {
     if (currentQuantity >= 99) {
@@ -136,68 +132,60 @@ const Cart: React.FC = () => {
           ))}
 
           {/* セット割引おすすめバナー */}
-          {(() => {
-            const recommendation = findComboRecommendation(cartItems, comboDeals);
-            if (!recommendation) return null;
-
-            const recommendProduct = products.find((p) => p.id === recommendation.recommendProductId);
-            if (!recommendProduct) return null;
-
-            return (
-              <div
+          {recommendation && recommendProduct && (
+            <div
+              style={{
+                marginTop: "15px",
+                padding: "15px",
+                backgroundColor: "var(--color-warning-bg)",
+                borderRadius: "var(--radius-lg)",
+                border: "2px solid var(--color-warning)",
+                display: "flex",
+                alignItems: "center",
+                gap: "15px",
+              }}
+            >
+              <img
+                src={recommendProduct.image}
+                alt={recommendProduct.name}
                 style={{
-                  marginTop: "15px",
-                  padding: "15px",
-                  backgroundColor: "var(--color-warning-bg)",
-                  borderRadius: "var(--radius-lg)",
-                  border: "2px solid var(--color-warning)",
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "15px",
+                  width: "80px",
+                  height: "80px",
+                  objectFit: "cover",
+                  borderRadius: "var(--radius-md)",
+                  border: "1px solid var(--color-border)",
+                  flexShrink: 0,
                 }}
-              >
-                <img
-                  src={recommendProduct.image}
-                  alt={recommendProduct.name}
-                  style={{
-                    width: "80px",
-                    height: "80px",
-                    objectFit: "cover",
-                    borderRadius: "var(--radius-md)",
-                    border: "1px solid var(--color-border)",
-                    flexShrink: 0,
-                  }}
-                />
-                <div style={{ flex: 1 }}>
-                  <div style={{ fontWeight: "bold", color: "var(--color-warning)", fontSize: "14px", marginBottom: "4px" }}>
-                    セット割引でおトク！
-                  </div>
-                  <div style={{ fontSize: "13px", color: "var(--color-text-secondary)", marginBottom: "6px" }}>
-                    カートの「{recommendation.currentProductName}」に「{recommendProduct.name}」を追加すると
-                    <span style={{ fontWeight: "bold", color: "var(--color-primary)" }}> 500円引き </span>
-                    になります！
-                  </div>
-                  <div style={{ fontSize: "13px", color: "var(--color-text-muted)" }}>
-                    {recommendProduct.name}: ¥{recommendProduct.price.toLocaleString()}
-                    → セット割引後
-                    <span style={{ fontWeight: "bold", color: "var(--color-success)" }}>
-                      {" "}実質¥{(recommendProduct.price - 500).toLocaleString()}
-                    </span>
-                  </div>
+              />
+              <div style={{ flex: 1 }}>
+                <div style={{ fontWeight: "bold", color: "var(--color-warning)", fontSize: "14px", marginBottom: "4px" }}>
+                  セット割引でおトク！
                 </div>
-                <button
-                  className="btn-accent"
-                  onClick={() => {
-                    addToCart(recommendProduct);
-                    alert(recommendProduct.name + " をカートに追加しました！\nセット割引で500円引きになります！");
-                  }}
-                  style={{ whiteSpace: "nowrap", flexShrink: 0 }}
-                >
-                  追加する
-                </button>
+                <div style={{ fontSize: "13px", color: "var(--color-text-secondary)", marginBottom: "6px" }}>
+                  カートの「{recommendation.currentProductName}」に「{recommendProduct.name}」を追加すると
+                  <span style={{ fontWeight: "bold", color: "var(--color-primary)" }}> 500円引き </span>
+                  になります！
+                </div>
+                <div style={{ fontSize: "13px", color: "var(--color-text-muted)" }}>
+                  {recommendProduct.name}: ¥{recommendProduct.price.toLocaleString()}
+                  → セット割引後
+                  <span style={{ fontWeight: "bold", color: "var(--color-success)" }}>
+                    {" "}実質¥{(recommendProduct.price - 500).toLocaleString()}
+                  </span>
+                </div>
               </div>
-            );
-          })()}
+              <button
+                className="btn-accent"
+                onClick={() => {
+                  addToCart(recommendProduct);
+                  alert(recommendProduct.name + " をカートに追加しました！\nセット割引で500円引きになります！");
+                }}
+                style={{ whiteSpace: "nowrap", flexShrink: 0 }}
+              >
+                追加する
+              </button>
+            </div>
+          )}
 
           {/* 合計金額 */}
           <div

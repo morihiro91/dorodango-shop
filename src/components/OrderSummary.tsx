@@ -1,6 +1,6 @@
 import React from "react";
-import { CartItem } from "../context/CartContext";
-import { AppliedCoupon } from "../data/coupons";
+import type { CartItem } from "../domain/cart";
+import type { AppliedCoupon } from "../domain/discount";
 
 type Props = {
   cartItems: CartItem[];

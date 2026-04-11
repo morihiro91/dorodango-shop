@@ -1,5 +1,5 @@
 import { useCart } from "../../context/CartContext";
-import { getPaymentFee } from "../../data/paymentMethods";
+import { getPaymentFee, findPaymentMethod } from "../../data/paymentMethods";
 import { findCouponByCode } from "../../data/coupons";
 import comboDeals from "../../data/comboDeals";
 import type { AppliedCoupon } from "../../domain/discount";
@@ -22,6 +22,7 @@ export const useCartSummary = (
   const comboLabel = comboDiscountLabel(cartItems, comboDeals);
   const couponDiscount = calcCouponDiscount(appliedCoupons, sub, fee, findCouponByCode);
   const total = grandTotal(sub, fee, couponDiscount, combo);
+  const paymentMethodName = findPaymentMethod(selectedPayment)?.name ?? "不明";
 
   return {
     cartItems,
@@ -31,5 +32,6 @@ export const useCartSummary = (
     comboLabel,
     couponDiscount,
     grandTotal: total,
+    paymentMethodName,
   };
 };

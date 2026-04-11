@@ -1,35 +1,24 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import products from "../data/products";
-import { useCart } from "../context/CartContext";
+import { useProducts } from "../application/hooks/useProducts";
 import { useViewerCounts } from "../application/hooks/useViewerCounts";
 import { useProductSearch } from "../application/hooks/useProductSearch";
-import comboDeals from "../data/comboDeals";
-import { findComboRecommendation } from "../domain/discount";
+import { useAddToCartWithRecommendation } from "../application/hooks/useAddToCartWithRecommendation";
 import CouponPopup from "../components/CouponPopup";
 import ViewerBadge from "../components/ViewerBadge";
 
 const ProductList: React.FC = () => {
-  const { addToCart, cartItems } = useCart();
   const navigate = useNavigate();
+  const { products, findById } = useProducts();
   const viewerCounts = useViewerCounts(products);
   const { searchKeyword, setSearchKeyword, filteredProducts, clearSearch } = useProductSearch(products);
+  const { addWithRecommendation } = useAddToCartWithRecommendation();
   const [showCouponPopup, setShowCouponPopup] = useState(false);
 
   const handleAddToCart = (productId: number) => {
-    const product = products.find((p) => p.id === productId);
+    const product = findById(productId);
     if (!product) return;
-
-    addToCart(product);
-
-    const updatedCart = [...cartItems, { product, quantity: 1 }];
-    const recommendation = findComboRecommendation(updatedCart, comboDeals);
-    const comboMessage =
-      recommendation && recommendation.recommendProductId !== productId
-        ? `\n\n💡 ${products.find((p) => p.id === recommendation.recommendProductId)?.name}も一緒に購入するとセット割引で500円引き！`
-        : "";
-
-    alert(product.name + " をカートに追加しました！" + comboMessage);
+    addWithRecommendation(product);
   };
 
   return (

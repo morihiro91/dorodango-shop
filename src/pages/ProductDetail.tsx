@@ -6,8 +6,8 @@
 
 import React, { useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import products from "../data/products";
 import { useCart } from "../context/CartContext";
+import { useProducts } from "../application/hooks/useProducts";
 
 // 商品明細ページのコンポーネント
 const ProductDetail: React.FC = () => {
@@ -17,27 +17,12 @@ const ProductDetail: React.FC = () => {
   // ページ遷移用のフック
   const navigate = useNavigate();
 
-  // カートの操作用フック
   const { addToCart, totalCount } = useCart();
-
-  // 数量を管理するstate
-  // 初期値は1個
+  const { findById } = useProducts();
   const [quantity, setQuantity] = useState<number>(1);
 
-  // URLのパラメータから商品IDを数値に変換する
-  // 念のためパースに失敗した場合は0にする（フォールバック）
-  let productId = 0;
-  if (id !== undefined && id !== null && id !== "") {
-    // parseIntで数値に変換する
-    const parsed = parseInt(id, 10);
-    // NaNチェック（フォールバック）
-    if (!isNaN(parsed)) {
-      productId = parsed;
-    }
-  }
-
-  // 商品データから該当する商品を探す
-  const product = products.find((p) => p.id === productId);
+  const productId = id ? parseInt(id, 10) || 0 : 0;
+  const product = findById(productId);
 
   // 商品が見つからない場合のフォールバック表示
   if (!product) {

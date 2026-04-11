@@ -1,20 +1,14 @@
 import React, { useState } from "react";
-import type { CartItem } from "../domain/cart";
 import type { AppliedCoupon } from "../domain/discount";
-import { validateCoupon } from "../domain/discount";
-import { findCouponByCode } from "../data/coupons";
-
 
 type Props = {
-  cartItems: CartItem[];
   appliedCoupons: AppliedCoupon[];
   discountAmount: number;
-  onApply: (coupon: AppliedCoupon) => void;
+  onApply: (code: string) => { ok: true; coupon: AppliedCoupon } | { ok: false; error: string };
   onRemove: (index: number) => void;
 };
 
 const CouponForm: React.FC<Props> = ({
-  cartItems,
   appliedCoupons,
   discountAmount,
   onApply,
@@ -32,14 +26,13 @@ const CouponForm: React.FC<Props> = ({
       return;
     }
 
-    const result = validateCoupon(trimmedCode, cartItems, appliedCoupons, findCouponByCode);
+    const result = onApply(trimmedCode);
     if (!result.ok) {
       setError(result.error);
       setSuccess("");
       return;
     }
 
-    onApply(result.coupon);
     setCouponCode("");
     setError("");
     setSuccess(`クーポン「${result.coupon.label}」を適用しました！`);
