@@ -1,6 +1,7 @@
 import { useCart } from "../../context/CartContext";
 import comboDeals from "../../data/comboDeals";
 import products from "../../data/products";
+import * as Cart from "../../domain/cart";
 import { findComboRecommendation } from "../../domain/discount";
 import type { Product } from "../../domain/types";
 
@@ -10,7 +11,7 @@ export const useAddToCartWithRecommendation = () => {
   const addWithRecommendation = (product: Product) => {
     addToCart(product);
 
-    const updatedCart = [...cartItems, { product, quantity: 1 }];
+    const updatedCart = Cart.addItem(cartItems, product);
     const recommendation = findComboRecommendation(updatedCart, comboDeals);
 
     let comboMessage = "";
