@@ -3,14 +3,14 @@ import { useNavigate } from "react-router-dom";
 import { useCart } from "../context/CartContext";
 import products from "../data/products";
 import comboDeals from "../data/comboDeals";
-import { getComboDiscount, getComboDiscountLabel, getComboRecommendation } from "../domain/discount";
+import { calcComboDiscount, comboDiscountLabel, findComboRecommendation } from "../domain/discount";
 
 const Cart: React.FC = () => {
   const { cartItems, removeFromCart, updateQuantity, getTotalPrice, addToCart } = useCart();
   const navigate = useNavigate();
 
-  const comboDiscount = getComboDiscount(cartItems, comboDeals);
-  const comboLabel = getComboDiscountLabel(cartItems, comboDeals);
+  const comboDiscount = calcComboDiscount(cartItems, comboDeals);
+  const comboLabel = comboDiscountLabel(cartItems, comboDeals);
 
   const handleIncreaseQuantity = (productId: number, currentQuantity: number) => {
     if (currentQuantity >= 99) {
@@ -137,7 +137,7 @@ const Cart: React.FC = () => {
 
           {/* セット割引おすすめバナー */}
           {(() => {
-            const recommendation = getComboRecommendation(cartItems, comboDeals);
+            const recommendation = findComboRecommendation(cartItems, comboDeals);
             if (!recommendation) return null;
 
             const recommendProduct = products.find((p) => p.id === recommendation.recommendProductId);

@@ -1,14 +1,14 @@
-import type { CartItem } from "../domain/cart";
-import type { AppliedCoupon, CouponValidationResult } from "../domain/discount";
+import type { CartItem } from "../cart";
+import type { AppliedCoupon, CouponValidationResult } from "../discount";
 import {
-  getComboDiscount,
-  getComboRecommendation,
+  calcComboDiscount,
+  findComboRecommendation,
   validateCoupon,
-  getCouponDiscount,
-  getGrandTotal,
-} from "../domain/discount";
-import comboDeals from "../data/comboDeals";
-import { findCouponByCode } from "../data/coupons";
+  calcCouponDiscount,
+  grandTotal,
+} from "../discount";
+import comboDeals from "../../data/comboDeals";
+import { findCouponByCode } from "../../data/coupons";
 
 // --- ヘルパー ---
 
@@ -26,6 +26,7 @@ const socks = (qty = 1) => makeCartItem(8, 1280, qty);
 const applied = (code: string, type: string, label: string): AppliedCoupon =>
   ({ code, type, label } as AppliedCoupon);
 
+const find = findCouponByCode;
 const lunchTime = new Date("2026-03-20T13:00:00");
 const midnight = new Date("2026-03-20T02:00:00");
 
@@ -41,54 +42,54 @@ const expectError = (result: CouponValidationResult, keyword?: string) => {
   }
 };
 
-// === getComboDiscount ===
+// === calcComboDiscount ===
 
-describe("getComboDiscount", () => {
+describe("calcComboDiscount", () => {
   it("空カートは0", () => {
-    expect(getComboDiscount([], comboDeals)).toBe(0);
+    expect(calcComboDiscount([], comboDeals)).toBe(0);
   });
 
   it("Tシャツだけでは割引なし", () => {
-    expect(getComboDiscount([tshirt()], comboDeals)).toBe(0);
+    expect(calcComboDiscount([tshirt()], comboDeals)).toBe(0);
   });
 
   it("ジーンズだけでは割引なし", () => {
-    expect(getComboDiscount([jeans()], comboDeals)).toBe(0);
+    expect(calcComboDiscount([jeans()], comboDeals)).toBe(0);
   });
 
   it("Tシャツ+ジーンズで500円引き", () => {
-    expect(getComboDiscount([tshirt(), jeans()], comboDeals)).toBe(500);
+    expect(calcComboDiscount([tshirt(), jeans()], comboDeals)).toBe(500);
   });
 
   it("他の商品が混ざっていても両方あれば500円引き", () => {
-    expect(getComboDiscount([tshirt(), sneakers(), jeans()], comboDeals)).toBe(500);
+    expect(calcComboDiscount([tshirt(), sneakers(), jeans()], comboDeals)).toBe(500);
   });
 });
 
-// === getComboRecommendation ===
+// === findComboRecommendation ===
 
-describe("getComboRecommendation", () => {
+describe("findComboRecommendation", () => {
   it("空カートではnull", () => {
-    expect(getComboRecommendation([], comboDeals)).toBeNull();
+    expect(findComboRecommendation([], comboDeals)).toBeNull();
   });
 
   it("両方あるならnull", () => {
-    expect(getComboRecommendation([tshirt(), jeans()], comboDeals)).toBeNull();
+    expect(findComboRecommendation([tshirt(), jeans()], comboDeals)).toBeNull();
   });
 
   it("どちらもなければnull", () => {
-    expect(getComboRecommendation([sneakers()], comboDeals)).toBeNull();
+    expect(findComboRecommendation([sneakers()], comboDeals)).toBeNull();
   });
 
   it("Tシャツだけ → ジーンズをおすすめ", () => {
-    expect(getComboRecommendation([tshirt()], comboDeals)).toEqual({
+    expect(findComboRecommendation([tshirt()], comboDeals)).toEqual({
       recommendProductId: 2,
       currentProductName: "プレミアムTシャツ",
     });
   });
 
   it("ジーンズだけ → Tシャツをおすすめ", () => {
-    expect(getComboRecommendation([jeans()], comboDeals)).toEqual({
+    expect(findComboRecommendation([jeans()], comboDeals)).toEqual({
       recommendProductId: 1,
       currentProductName: "デニムジーンズ",
     });
@@ -100,7 +101,6 @@ describe("getComboRecommendation", () => {
 describe("validateCoupon", () => {
   const empty: CartItem[] = [];
   const none: AppliedCoupon[] = [];
-  const find = findCouponByCode;
 
   it("存在しないコードはエラー", () => {
     expectError(validateCoupon("9999", empty, none, find), "無効");
@@ -216,72 +216,64 @@ describe("validateCoupon", () => {
   });
 });
 
-// === getCouponDiscount ===
+// === calcCouponDiscount ===
 
-describe("getCouponDiscount", () => {
-  const find = findCouponByCode;
-
+describe("calcCouponDiscount", () => {
   it("クーポンなしは0", () => {
-    expect(getCouponDiscount([], 10000, 220, find)).toBe(0);
+    expect(calcCouponDiscount([], 10000, 220, find)).toBe(0);
   });
 
   it("0000: 100円引き", () => {
-    expect(getCouponDiscount([applied("0000", "fixed", "")], 10000, 220, find)).toBe(100);
+    expect(calcCouponDiscount([applied("0000", "fixed", "")], 10000, 220, find)).toBe(100);
   });
 
   it("1111: 全額無料（小計+手数料）", () => {
-    expect(getCouponDiscount([applied("1111", "free", "")], 10000, 220, find)).toBe(10220);
+    expect(calcCouponDiscount([applied("1111", "free", "")], 10000, 220, find)).toBe(10220);
   });
 
   it("2222: 10%OFF（端数切り捨て）", () => {
-    expect(getCouponDiscount([applied("2222", "percent", "")], 3980, 0, find)).toBe(398);
+    expect(calcCouponDiscount([applied("2222", "percent", "")], 3980, 0, find)).toBe(398);
   });
 
   it("3333: 1000円引き（複数枚）", () => {
-    const coupons = [
-      applied("3333", "item_fixed", ""),
-      applied("3333", "item_fixed", ""),
-    ];
-    expect(getCouponDiscount(coupons, 15960, 0, find)).toBe(2000);
+    const coupons = [applied("3333", "item_fixed", ""), applied("3333", "item_fixed", "")];
+    expect(calcCouponDiscount(coupons, 15960, 0, find)).toBe(2000);
   });
 
   it("5555: 400円引き", () => {
-    expect(getCouponDiscount([applied("5555", "target_fixed", "")], 5000, 0, find)).toBe(400);
+    expect(calcCouponDiscount([applied("5555", "target_fixed", "")], 5000, 0, find)).toBe(400);
   });
 
   it("6666: 2000円引き", () => {
-    expect(getCouponDiscount([applied("6666", "target_fixed", "")], 20000, 0, find)).toBe(2000);
+    expect(calcCouponDiscount([applied("6666", "target_fixed", "")], 20000, 0, find)).toBe(2000);
   });
 
   it("7777: 手数料分の割引", () => {
-    expect(getCouponDiscount([applied("7777", "fee_free", "")], 10000, 330, find)).toBe(330);
+    expect(calcCouponDiscount([applied("7777", "fee_free", "")], 10000, 330, find)).toBe(330);
   });
 
   it("割引額は小計+手数料を超えない", () => {
-    expect(getCouponDiscount([applied("0000", "fixed", "")], 50, 0, find)).toBe(50);
+    expect(calcCouponDiscount([applied("0000", "fixed", "")], 50, 0, find)).toBe(50);
   });
 
   it("複数クーポン併用の合算", () => {
-    const coupons = [
-      applied("3333", "item_fixed", ""),
-      applied("5555", "target_fixed", ""),
-    ];
-    expect(getCouponDiscount(coupons, 20000, 220, find)).toBe(1400);
+    const coupons = [applied("3333", "item_fixed", ""), applied("5555", "target_fixed", "")];
+    expect(calcCouponDiscount(coupons, 20000, 220, find)).toBe(1400);
   });
 });
 
-// === getGrandTotal ===
+// === grandTotal ===
 
-describe("getGrandTotal", () => {
+describe("grandTotal", () => {
   it("小計+手数料-割引", () => {
-    expect(getGrandTotal(10000, 220, 100, 500)).toBe(9620);
+    expect(grandTotal(10000, 220, 100, 500)).toBe(9620);
   });
 
   it("0未満にはならない", () => {
-    expect(getGrandTotal(100, 0, 200, 500)).toBe(0);
+    expect(grandTotal(100, 0, 200, 500)).toBe(0);
   });
 
   it("割引なし", () => {
-    expect(getGrandTotal(5000, 330, 0, 0)).toBe(5330);
+    expect(grandTotal(5000, 330, 0, 0)).toBe(5330);
   });
 });

@@ -4,10 +4,10 @@ import { findCouponByCode } from "../../data/coupons";
 import comboDeals from "../../data/comboDeals";
 import type { AppliedCoupon } from "../../domain/discount";
 import {
-  getComboDiscount,
-  getComboDiscountLabel,
-  getCouponDiscount,
-  getGrandTotal,
+  calcComboDiscount,
+  comboDiscountLabel,
+  calcCouponDiscount,
+  grandTotal,
 } from "../../domain/discount";
 
 export const useCartSummary = (
@@ -16,20 +16,20 @@ export const useCartSummary = (
 ) => {
   const { cartItems, getTotalPrice } = useCart();
 
-  const subtotal = getTotalPrice();
+  const sub = getTotalPrice();
   const fee = getPaymentFee(selectedPayment);
-  const comboDiscount = getComboDiscount(cartItems, comboDeals);
-  const comboLabel = getComboDiscountLabel(cartItems, comboDeals);
-  const couponDiscount = getCouponDiscount(appliedCoupons, subtotal, fee, findCouponByCode);
-  const grandTotal = getGrandTotal(subtotal, fee, couponDiscount, comboDiscount);
+  const combo = calcComboDiscount(cartItems, comboDeals);
+  const comboLabel = comboDiscountLabel(cartItems, comboDeals);
+  const couponDiscount = calcCouponDiscount(appliedCoupons, sub, fee, findCouponByCode);
+  const total = grandTotal(sub, fee, couponDiscount, combo);
 
   return {
     cartItems,
-    subtotal,
+    subtotal: sub,
     fee,
-    comboDiscount,
+    comboDiscount: combo,
     comboLabel,
     couponDiscount,
-    grandTotal,
+    grandTotal: total,
   };
 };

@@ -1,7 +1,7 @@
 import products from "./products";
-import type { ComboDeal } from "../domain/models";
+import type { ComboDeal } from "../domain/discount";
 
-export type { ComboProduct, ComboDeal } from "../domain/models";
+export type { ComboProduct, ComboDeal } from "../domain/discount";
 
 const comboDeals: ComboDeal[] = [
   {

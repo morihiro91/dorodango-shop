@@ -1,6 +1,6 @@
-import type { PaymentMethod } from "../domain/models";
+import type { PaymentMethod } from "../domain/types";
 
-export type { PaymentMethod } from "../domain/models";
+export type { PaymentMethod } from "../domain/types";
 
 const paymentMethods: PaymentMethod[] = [
   {

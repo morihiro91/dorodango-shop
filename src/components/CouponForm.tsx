@@ -4,6 +4,7 @@ import type { AppliedCoupon } from "../domain/discount";
 import { validateCoupon } from "../domain/discount";
 import { findCouponByCode } from "../data/coupons";
 
+
 type Props = {
   cartItems: CartItem[];
   appliedCoupons: AppliedCoupon[];

@@ -1,4 +1,6 @@
-import { Product } from "../domain/models";
+import type { Product } from "../domain/types";
+
+export type { Product } from "../domain/types";
 
 const products: Product[] = [
   {
@@ -59,5 +61,4 @@ const products: Product[] = [
   },
 ];
 
-export type { Product } from "../domain/models";
 export default products;

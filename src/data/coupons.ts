@@ -1,6 +1,6 @@
-import type { CouponDefinition } from "../domain/models";
+import type { CouponDefinition } from "../domain/discount";
 
-export type { CouponType, CouponDefinition, AppliedCoupon } from "../domain/models";
+export type { CouponType, CouponDefinition, AppliedCoupon } from "../domain/discount";
 
 const couponDefinitions: CouponDefinition[] = [
   {

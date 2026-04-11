@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import type { Product } from "../../domain/models";
+import type { Product } from "../../domain/types";
 
 export const useViewerCounts = (products: Product[]) => {
   const [viewerCounts, setViewerCounts] = useState<{ [productId: number]: number }>({});

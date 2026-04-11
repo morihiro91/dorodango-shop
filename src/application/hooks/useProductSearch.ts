@@ -1,5 +1,5 @@
 import { useState, useMemo } from "react";
-import type { Product } from "../../domain/models";
+import type { Product } from "../../domain/types";
 
 export const useProductSearch = (products: Product[]) => {
   const [searchKeyword, setSearchKeyword] = useState("");

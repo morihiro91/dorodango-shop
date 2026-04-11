@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useCart } from "../context/CartContext";
 import type { AppliedCoupon } from "../domain/discount";
-import { createOrderData } from "../domain/order";
+import { createOrder } from "../domain/order";
 import { findPaymentMethod } from "../data/paymentMethods";
 import { useCartSummary } from "../application/hooks/useCartSummary";
 import LunchtimeSlotBanner from "../components/LunchtimeSlotBanner";
@@ -51,7 +51,7 @@ const Payment: React.FC = () => {
     if (!window.confirm(confirmMessage)) return;
 
     const paymentName = findPaymentMethod(selectedPayment)?.name ?? "不明";
-    const orderData = createOrderData(cartItems, subtotal, selectedPayment, paymentName);
+    const orderData = createOrder(cartItems, subtotal, selectedPayment, paymentName);
 
     clearCart();
     setIsOrderCompleted(true);
