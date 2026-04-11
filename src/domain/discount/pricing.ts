@@ -1,21 +1,21 @@
-import type { AppliedCoupon, CouponDefinition, FindCoupon } from "./types";
+import type { AppliedCoupon, CouponDefinition, CouponType, FindCoupon } from "./types";
 
-const calcSingleDiscount = (def: CouponDefinition, sub: number, fee: number): number => {
-  switch (def.type) {
-    case "fixed":
-    case "item_fixed":
-    case "target_fixed":
-      return def.discountAmount ?? 0;
-    case "free":
-      return sub + fee;
-    case "percent":
-      return Math.floor(sub * (def.discountRate ?? 0));
-    case "fee_free":
-      return fee;
-    default:
-      return 0;
-  }
+// --- Strategy Pattern: クーポン種別ごとの割引計算 ---
+// 新しいクーポン種別を追加する場合はここにエントリを追加するだけでよい（Open/Closed）
+
+type DiscountStrategy = (def: CouponDefinition, subtotal: number, fee: number) => number;
+
+const discountStrategies: Record<CouponType, DiscountStrategy> = {
+  fixed: (def) => def.discountAmount ?? 0,
+  item_fixed: (def) => def.discountAmount ?? 0,
+  target_fixed: (def) => def.discountAmount ?? 0,
+  free: (_, subtotal, fee) => subtotal + fee,
+  percent: (def, subtotal) => Math.floor(subtotal * (def.discountRate ?? 0)),
+  fee_free: (_, _subtotal, fee) => fee,
 };
+
+const calcSingleDiscount = (def: CouponDefinition, subtotal: number, fee: number): number =>
+  (discountStrategies[def.type] ?? (() => 0))(def, subtotal, fee);
 
 export const calcCouponDiscount = (
   applied: AppliedCoupon[],

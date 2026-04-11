@@ -1,9 +1,6 @@
-import products from "../../data/products";
-import type { Product } from "../../domain/types";
+import { productRepository } from "../../adapters/repositories";
 
-export const useProducts = () => {
-  const findById = (id: number): Product | undefined =>
-    products.find((p) => p.id === id);
-
-  return { products, findById };
-};
+export const useProducts = () => ({
+  products: productRepository.findAll(),
+  findById: productRepository.findById,
+});

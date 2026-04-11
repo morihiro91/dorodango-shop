@@ -1,28 +1,17 @@
 import { useCart } from "../../context/CartContext";
-import comboDeals from "../../data/comboDeals";
-import products from "../../data/products";
-import {
-  calcComboDiscount,
-  comboDiscountLabel,
-  findComboRecommendation,
-} from "../../domain/discount";
+import { productRepository, comboDealRepository } from "../../adapters/repositories";
+import { findComboRecommendation } from "../../domain/discount";
 import type { Product } from "../../domain/types";
+import type { ComboRecommendation } from "../../domain/discount";
 
 export const useComboDiscount = () => {
   const { cartItems } = useCart();
+  const deals = comboDealRepository.findAll();
 
-  const discount = calcComboDiscount(cartItems, comboDeals);
-  const label = comboDiscountLabel(cartItems, comboDeals);
-
-  const recommendation = findComboRecommendation(cartItems, comboDeals);
+  const recommendation: ComboRecommendation | null = findComboRecommendation(cartItems, deals);
   const recommendProduct: Product | undefined = recommendation
-    ? products.find((p) => p.id === recommendation.recommendProductId)
+    ? productRepository.findById(recommendation.recommendProductId)
     : undefined;
 
-  return {
-    comboDiscount: discount,
-    comboLabel: label,
-    recommendation,
-    recommendProduct,
-  };
+  return { recommendation, recommendProduct };
 };

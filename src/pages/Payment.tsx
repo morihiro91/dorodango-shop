@@ -4,7 +4,7 @@ import { useCart } from "../context/CartContext";
 import type { AppliedCoupon } from "../domain/discount";
 import { validateCoupon } from "../domain/discount";
 import { createOrder } from "../domain/order";
-import { findCouponByCode } from "../data/coupons";
+import { couponRepository } from "../adapters/repositories";
 import { useCartSummary } from "../application/hooks/useCartSummary";
 import LunchtimeSlotBanner from "../components/LunchtimeSlotBanner";
 import PaymentMethodSelector from "../components/PaymentMethodSelector";
@@ -106,7 +106,7 @@ const Payment: React.FC = () => {
         appliedCoupons={appliedCoupons}
         discountAmount={couponDiscountAmount}
         onApply={(code) => {
-          const result = validateCoupon(code, cartItems, appliedCoupons, findCouponByCode);
+          const result = validateCoupon(code, cartItems, appliedCoupons, couponRepository.findByCode);
           if (result.ok) {
             setAppliedCoupons([...appliedCoupons, result.coupon]);
           }

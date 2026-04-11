@@ -18,7 +18,12 @@ const ProductList: React.FC = () => {
   const handleAddToCart = (productId: number) => {
     const product = findById(productId);
     if (!product) return;
-    addWithRecommendation(product);
+
+    const result = addWithRecommendation(product);
+    const comboMessage = result.recommendedProductName
+      ? `\n\n💡 ${result.recommendedProductName}も一緒に購入するとセット割引で500円引き！`
+      : "";
+    alert(product.name + " をカートに追加しました！" + comboMessage);
   };
 
   return (

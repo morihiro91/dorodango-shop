@@ -1,28 +1,30 @@
 import { useCart } from "../../context/CartContext";
-import comboDeals from "../../data/comboDeals";
-import products from "../../data/products";
+import { productRepository, comboDealRepository } from "../../adapters/repositories";
 import * as Cart from "../../domain/cart";
 import { findComboRecommendation } from "../../domain/discount";
 import type { Product } from "../../domain/types";
 
+export type AddToCartResult = {
+  product: Product;
+  recommendedProductName?: string;
+};
+
 export const useAddToCartWithRecommendation = () => {
   const { addToCart, cartItems } = useCart();
+  const deals = comboDealRepository.findAll();
 
-  const addWithRecommendation = (product: Product) => {
+  const addWithRecommendation = (product: Product): AddToCartResult => {
     addToCart(product);
 
     const updatedCart = Cart.addItem(cartItems, product);
-    const recommendation = findComboRecommendation(updatedCart, comboDeals);
+    const recommendation = findComboRecommendation(updatedCart, deals);
 
-    let comboMessage = "";
+    let recommendedProductName: string | undefined;
     if (recommendation && recommendation.recommendProductId !== product.id) {
-      const recName = products.find((p) => p.id === recommendation.recommendProductId)?.name;
-      if (recName) {
-        comboMessage = `\n\n💡 ${recName}も一緒に購入するとセット割引で500円引き！`;
-      }
+      recommendedProductName = productRepository.findById(recommendation.recommendProductId)?.name;
     }
 
-    alert(product.name + " をカートに追加しました！" + comboMessage);
+    return { product, recommendedProductName };
   };
 
   return { addWithRecommendation };

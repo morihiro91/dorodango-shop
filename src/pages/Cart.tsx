@@ -1,14 +1,16 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
 import { useCart } from "../context/CartContext";
+import { useCartSummary } from "../application/hooks/useCartSummary";
 import { useComboDiscount } from "../application/hooks/useComboDiscount";
-import { grandTotal } from "../domain/discount";
+
+const NO_COUPONS: [] = [];
 
 const Cart: React.FC = () => {
-  const { cartItems, totalPrice, removeFromCart, updateQuantity, addToCart } = useCart();
+  const { cartItems, removeFromCart, updateQuantity, addToCart } = useCart();
   const navigate = useNavigate();
-  const { comboDiscount, comboLabel, recommendation, recommendProduct } = useComboDiscount();
-  const cartTotal = grandTotal(totalPrice, 0, 0, comboDiscount);
+  const { subtotal: totalPrice, comboDiscount, comboLabel, grandTotal: cartTotal } = useCartSummary("", NO_COUPONS);
+  const { recommendation, recommendProduct } = useComboDiscount();
 
   const handleIncreaseQuantity = (productId: number, currentQuantity: number) => {
     if (currentQuantity >= 99) {
